@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Export screen chrome -->
+    <string name="export_screen_title">导出分镜表</string>
+    <string name="export_eyebrow">EXPORT · STORYBOARD</string>
+    <string name="export_load_failed_desc">返回分镜表后重试</string>
+
+    <string name="export_preview_title">分镜表预览</string>
+    <string name="export_preview_badge_pdf">A4 · 横版</string>
+    <string name="export_preview_badge_image">长图 · 1240 px</string>
+    <string name="export_preview_badge_text">文本 · 纯文本</string>
+    <string name="export_preview_all_shots">%1$d 镜全部收录</string>
+    <string name="export_preview_loading">正在生成预览</string>
+    <string name="export_preview_empty">暂无可预览的镜头</string>
+    <string name="export_preview_failed">预览生成失败</string>
+    <string name="export_preview_description">分镜表第 %1$d 页预览</string>
+    <string name="export_page_indicator">第 %1$d 页 / 共 %2$d 页</string>
+    <string name="export_page_previous">上一页</string>
+    <string name="export_page_next">下一页</string>
+
+    <string name="export_options_title">选项</string>
+    <string name="export_option_images">包含参考图</string>
+    <string name="export_option_images_desc">每镜附带参考图，便于现场比对</string>
+    <string name="export_option_dialogue">包含台词</string>
+    <string name="export_option_dialogue_desc">输出对白与音效备注，减少现场沟通</string>
+    <string name="export_option_notes">包含备注</string>
+    <string name="export_option_notes_desc">输出拍摄提示与器材说明</string>
+
+    <string name="export_format_title">文件格式</string>
+    <string name="export_format_pdf">PDF</string>
+    <string name="export_format_pdf_desc">A4 横版 · 可打印</string>
+    <string name="export_format_image">长图</string>
+    <string name="export_format_image_desc">单张 PNG · 发朋友圈</string>
+    <string name="export_format_text">文本</string>
+    <string name="export_format_text_desc">纯文本 · 发群</string>
+    <string name="export_format_pdf_title">PDF 分镜表</string>
+    <string name="export_format_image_title">分镜长图</string>
+    <string name="export_format_text_title">文本清单</string>
+
+    <string name="export_generate_and_share">生成并分享</string>
+    <string name="export_generating">正在生成</string>
+    <string name="export_no_shots">还没有镜头</string>
+    <string name="export_no_shots_desc">先回分镜表添加镜头，再生成分镜表。</string>
+    <string name="export_no_shots_hint">没有可导出的镜头</string>
+
+    <string name="export_bottom_pdf_meta">A4 横版 · %1$d 页</string>
+    <string name="export_bottom_image_meta">1240 px 宽 · 单张长图</string>
+    <string name="export_bottom_text_meta">纯文本 · 可直接粘贴</string>
+    <string name="export_long_preview_hint">2 列卡片 · 1240 px 宽 · 单张</string>
+
+    <string name="export_success_pdf">已生成 %1$d 页分镜表</string>
+    <string name="export_success_image">已生成长图</string>
+    <string name="export_success_text">已生成文本清单</string>
+    <string name="export_generate_failed">生成失败，请检查存储空间</string>
+    <string name="export_share_failed">无法打开分享面板</string>
+    <string name="export_meta_pdf">%1$d 页 · %2$s · %3$s</string>
+    <string name="export_meta_image">长图 · %1$s · %2$s</string>
+    <string name="export_meta_text">文本 · %1$d 字符 · %2$s</string>
+
+    <!-- Document copy (PDF / long image / plain text) -->
+    <string name="export_doc_brand">SHOTBOX 分镜表</string>
+    <string name="export_doc_brand_short">分镜表</string>
+    <string name="export_doc_generated_by">由 分镜盒子 生成</string>
+    <string name="export_doc_page_of">第 %1$d 页 / 共 %2$d 页</string>
+    <string name="export_doc_end">分镜表结束</string>
+    <string name="export_total_stats">%1$s · %2$d 场 · %3$d 镜 · 总时长 %4$s</string>
+    <string name="export_cover_meta">%1$s · %2$d 场 · %3$d 镜</string>
+    <string name="export_total_duration_value">总时长 %1$s</string>
+    <string name="export_cover_date">导出 %1$s</string>
+    <string name="export_long_image_footer">单张长图 · 宽 %1$d px</string>
+    <string name="export_scene_prefix">场</string>
+    <string name="export_scene_heading">场 %1$s · %2$s</string>
+    <string name="export_scene_stats">%1$d 镜 · %2$s</string>
+    <string name="export_shot_meta">%1$s / %2$s</string>
+    <string name="export_shot_dialogue">台词 · %1$s</string>
+    <string name="export_shot_note">备注 · %1$s</string>
+    <string name="export_no_image">无参考图</string>
+    <string name="export_day_night_day">日</string>
+    <string name="export_day_night_night">夜</string>
+
+    <string name="export_unknown_project">未命名项目</string>
+    <string name="export_scene_untitled">未命名场次</string>
+    <string name="export_unknown_location">未填写地点</string>
+    <string name="export_unknown_description">暂无描述</string>
+
+    <string name="export_text_header">【%1$s】%2$s · %3$d 场 %4$d 镜 · 总时长 %5$s</string>
+    <string name="export_text_exported_at">导出时间 %1$s</string>
+    <string name="export_text_scene">场 %1$s %2$s｜%3$s｜%4$s</string>
+    <string name="export_text_shot">%1$s %2$s/%3$s %4$s%5$s</string>
+    <string name="export_text_dialogue">　　台词：%1$s</string>
+    <string name="export_text_notes">　　备注：%1$s</string>
+
+    <!-- File names and sharing -->
+    <string name="export_file_suffix_pdf">分镜表</string>
+    <string name="export_file_suffix_image">分镜长图</string>
+    <string name="export_share_chooser">分享分镜表</string>
+</resources>

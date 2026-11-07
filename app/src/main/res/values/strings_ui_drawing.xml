@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings owned by feature agent B: hand-drawn storyboard dialog. -->
+<resources>
+    <!-- Entry point on the shot editor reference row -->
+    <string name="ui_drawing_entry">手绘</string>
+    <string name="ui_drawing_saved">手绘已保存为参考图</string>
+
+    <!-- Dialog chrome -->
+    <string name="ui_drawing_title">手绘分镜</string>
+    <string name="ui_drawing_subtitle">DRAW · %1$s</string>
+    <string name="ui_drawing_close">关闭</string>
+    <string name="ui_drawing_undo">撤销</string>
+    <string name="ui_drawing_redo">重做</string>
+    <string name="ui_drawing_clear">清空</string>
+    <string name="ui_drawing_save">保存</string>
+    <string name="ui_drawing_saving">保存中…</string>
+    <string name="ui_drawing_save_failed">手绘保存失败，请重试</string>
+    <string name="ui_drawing_hint">单指绘制 · 可撤销 50 步</string>
+    <string name="ui_drawing_canvas_hint">在参考图或空白纸面上单指绘制</string>
+    <string name="ui_drawing_canvas_cd">手绘分镜画布</string>
+    <string name="ui_drawing_loading_reference">正在载入参考图…</string>
+
+    <!-- Tools -->
+    <string name="ui_drawing_color_label">颜色</string>
+    <string name="ui_drawing_brush_label">笔刷</string>
+    <string name="ui_drawing_color_amber">琥珀</string>
+    <string name="ui_drawing_color_white">白</string>
+    <string name="ui_drawing_color_red">红</string>
+    <string name="ui_drawing_color_black">黑</string>
+    <string name="ui_drawing_color_cd">画笔颜色 %1$s</string>
+    <string name="ui_drawing_brush_thin">细</string>
+    <string name="ui_drawing_brush_medium">中</string>
+    <string name="ui_drawing_brush_thick">粗</string>
+    <string name="ui_drawing_brush_cd">笔刷 %1$s</string>
+    <string name="ui_drawing_eraser">橡皮</string>
+    <string name="ui_drawing_eraser_cd">橡皮，擦除笔迹</string>
+    <string name="ui_drawing_pen_cd">画笔</string>
+
+    <!-- Confirmations -->
+    <string name="ui_drawing_cancel">取消</string>
+    <string name="ui_drawing_clear_title">清空手绘？</string>
+    <string name="ui_drawing_clear_body">画布上的笔迹会被清除，底图不受影响。</string>
+    <string name="ui_drawing_clear_confirm">清空</string>
+    <string name="ui_drawing_discard_title">放弃手绘？</string>
+    <string name="ui_drawing_discard_body">本次手绘尚未保存，关闭后将丢失。</string>
+    <string name="ui_drawing_discard_confirm">放弃</string>
+    <string name="ui_drawing_discard_cancel">继续绘制</string>
+</resources>

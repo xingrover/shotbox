@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings owned by v1.2 UI agent A: storyboard animatic, on-set mode. -->
+<resources>
+    <!-- Entries -->
+    <string name="ui_storyboard_entry">故事板</string>
+    <string name="ui_onset_entry">现场</string>
+    <string name="ui_onset_entry_description">进入现场模式</string>
+
+    <!-- Storyboard screen -->
+    <string name="screen_storyboard">故事板</string>
+    <string name="ui_storyboard_eyebrow">STORYBOARD</string>
+    <string name="ui_storyboard_action_play">播放</string>
+    <string name="ui_storyboard_action_pause">暂停</string>
+    <string name="ui_storyboard_overlay_show">显示字幕与字段</string>
+    <string name="ui_storyboard_overlay_hide">隐藏字幕与字段</string>
+    <string name="ui_storyboard_overlay_label">字幕</string>
+    <string name="ui_storyboard_filter_all">全部</string>
+    <string name="ui_storyboard_filter_scene">场 %1$s</string>
+    <string name="ui_storyboard_counter">第 %1$d / %2$d 镜</string>
+    <string name="ui_storyboard_swipe_hint">左右滑动切镜 · 单击画面进入编辑</string>
+    <string name="ui_storyboard_playing">连看中</string>
+    <string name="ui_storyboard_scene">场 %1$s · %2$s</string>
+    <string name="ui_storyboard_meta">%1$s · %2$s · %3$s</string>
+    <string name="ui_storyboard_frame_description">镜头 %1$s 参考画面</string>
+    <string name="ui_storyboard_empty_title">还没有镜头</string>
+    <string name="ui_storyboard_empty_description">先在项目里添加镜头，再回来连看故事板。</string>
+    <string name="ui_storyboard_empty_action">返回项目</string>
+    <string name="ui_storyboard_error_description">重新载入项目后再试一次。</string>
+    <string name="ui_storyboard_retry">重试</string>
+    <string name="ui_storyboard_shot_fallback">暂无画面描述</string>
+    <string name="ui_storyboard_strip_label">胶片条</string>
+
+    <!-- On-set screen -->
+    <string name="screen_on_set">现场</string>
+    <string name="ui_onset_eyebrow">ON SET</string>
+    <string name="ui_onset_exit">退出现场</string>
+    <string name="ui_onset_progress">%1$d / %2$d</string>
+    <string name="ui_onset_prev">上一镜</string>
+    <string name="ui_onset_next">下一镜</string>
+    <string name="ui_onset_list">镜头列表</string>
+    <string name="ui_onset_list_title">镜头列表</string>
+    <string name="ui_onset_list_subtitle">按场次快速跳转</string>
+    <string name="ui_onset_list_total">%1$d 镜</string>
+    <string name="ui_onset_list_scene">场 %1$s · %2$s</string>
+    <string name="ui_onset_list_meta">%1$s · %2$s · %3$s</string>
+    <string name="ui_onset_action_done">标记已拍</string>
+    <string name="ui_onset_action_reshoot">标记需重拍</string>
+    <string name="ui_onset_badge_done">已拍</string>
+    <string name="ui_onset_badge_reshoot">需重拍</string>
+    <string name="ui_onset_scene">场 %1$s · %2$s</string>
+    <string name="ui_onset_meta">%1$s · %2$s · %3$s</string>
+    <string name="ui_onset_description_label">画面</string>
+    <string name="ui_onset_dialogue_label">台词</string>
+    <string name="ui_onset_tap_hint">单击画面隐藏界面</string>
+    <string name="ui_onset_empty_title">这个项目还没有镜头</string>
+    <string name="ui_onset_empty_description">先在项目里搭建分镜，再进入现场模式。</string>
+    <string name="ui_onset_empty_action">返回项目</string>
+    <string name="ui_onset_frame_description">镜头 %1$s 参考画面</string>
+    <string name="ui_onset_status_failed">状态更新失败，请重试</string>
+    <string name="ui_onset_edit_shot">编辑镜头</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Decorative film strip used only in empty / celebration states. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="64dp"
+    android:viewportWidth="96"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M6,10 L90,10 L90,54 L6,54 Z"
+        android:strokeColor="#2E323C"
+        android:strokeWidth="1.5" />
+    <path
+        android:fillAlpha="0.45"
+        android:fillColor="#57C7BE"
+        android:pathData="M12,15 h6 v4 h-6 z M24,15 h6 v4 h-6 z M36,15 h6 v4 h-6 z M48,15 h6 v4 h-6 z M60,15 h6 v4 h-6 z M72,15 h6 v4 h-6 z" />
+    <path
+        android:fillAlpha="0.45"
+        android:fillColor="#57C7BE"
+        android:pathData="M12,45 h6 v4 h-6 z M24,45 h6 v4 h-6 z M36,45 h6 v4 h-6 z M48,45 h6 v4 h-6 z M60,45 h6 v4 h-6 z M72,45 h6 v4 h-6 z" />
+    <path
+        android:fillAlpha="0.10"
+        android:fillColor="#F2B544"
+        android:pathData="M12,23 h20 v18 h-20 z M36,23 h20 v18 h-20 z M60,23 h20 v18 h-20 z"
+        android:strokeAlpha="0.6"
+        android:strokeColor="#F2B544"
+        android:strokeWidth="1.2" />
+</vector>

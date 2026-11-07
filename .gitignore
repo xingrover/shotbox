@@ -1,55 +1,54 @@
-# Prerequisites
-*.d
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
 
-# Object files
-*.o
-*.ko
-*.obj
-*.elf
+# Android SDK / IDE
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
 
-# Linker output
-*.ilk
-*.map
-*.exp
+# Signing and secrets
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
 
-# Precompiled Headers
-*.gch
-*.pch
+# Outputs
+dist/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+outputs/
+screenshots/
+!docs/screenshots/
+*.png
+*.jpg
+*.jpeg
+!app/src/main/res/**/*.png
+!app/src/main/res/**/*.jpg
+!app/src/main/res/**/*.webp
+!app/src/main/assets/**/*.jpg
+!app/src/main/assets/**/*.png
+!app/src/main/assets/**/*.webp
+!docs/**/*.png
+!docs/**/*.jpg
 
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
 
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
-
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
-
-# Debug files
-*.dSYM/
-*.su
-*.idb
-*.pdb
-
-# Kernel Module Compile Results
-*.mod*
-*.cmd
-.tmp_versions/
-modules.order
-Module.symvers
-Mkfile.old
-dkms.conf
-
-# debug information files
-*.dwo
+# Logs / temp
+*.log
+*.hprof
