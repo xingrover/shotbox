@@ -1,0 +1,50 @@
+name: Publish GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to publish (for example v1.3.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish prebuilt release assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout release assets branch
+        uses: actions/checkout@v4
+        with:
+          ref: release-assets
+          path: release-assets
+
+      - name: Resolve release tag
+        id: release
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release.outputs.tag }}
+          name: ShotBox ${{ steps.release.outputs.tag }}
+          body_path: release-assets/${{ steps.release.outputs.tag }}/RELEASE_NOTES.md
+          files: release-assets/${{ steps.release.outputs.tag }}/*
+          draft: false
+          prerelease: false
+          make_latest: true
+          generate_release_notes: false

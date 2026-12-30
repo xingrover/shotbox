@@ -179,6 +179,7 @@ storyboard-app/
 - APK：`ShotBox-v1.3.0-debug.apk`（debug 签名，Android 8.0+）
 - 源码包：`ShotBox-src-v1.3.0.zip`
 - 发布说明：[docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)
+- 推送 `v*` 标签后由 GitHub Actions 自动创建 / 更新 Release，附件来自 `release-assets` 分支。
 
 ## 隐私
 
