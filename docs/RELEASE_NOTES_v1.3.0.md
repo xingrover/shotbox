@@ -36,6 +36,7 @@ adb install -r ShotBox-v1.3.0-debug.apk
 - 版本：1.3.0（versionCode 4）
 - 支持：Android 8.0+（minSdk 26 / targetSdk 34）
 - 签名：Android debug keystore（仅用于测试，不可上架）
+- 许可证：Apache License 2.0
 
 ## 校验值
 

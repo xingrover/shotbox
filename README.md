@@ -173,6 +173,8 @@ storyboard-app/
 
 ## 发布
 
+- GitHub 仓库：[xingrover/shotbox](https://github.com/xingrover/shotbox)
+- Releases：[github.com/xingrover/shotbox/releases](https://github.com/xingrover/shotbox/releases)
 - 版本标签：`v1.3.0`
 - APK：`ShotBox-v1.3.0-debug.apk`（debug 签名，Android 8.0+）
 - 源码包：`ShotBox-src-v1.3.0.zip`
@@ -186,4 +188,4 @@ storyboard-app/
 
 ## 许可证
 
-许可证尚未指定；在添加 `LICENSE` 文件前，代码默认保留所有权利。发布前请确认你希望使用的开源协议（例如 MIT 或 Apache-2.0）。
+本项目基于 **Apache License 2.0** 发布，详见 [LICENSE](LICENSE)。

@@ -44,4 +44,4 @@ APK 是 debug 签名，只用于试用和内部验收，不要上传到应用商
 
 ## 5. 许可证
 
-仓库当前没有 `LICENSE` 文件，默认保留所有权利。若希望公开复用，添加 MIT、Apache-2.0 或其他协议后再发布。添加后记得更新本文件与 README 的许可证段落。
+仓库使用 **Apache License 2.0**，`LICENSE` 文件由 GitHub 创建仓库时生成。若将来更换协议，需要同步更新 `LICENSE`、README 与 Release 说明。
