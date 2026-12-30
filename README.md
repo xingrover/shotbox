@@ -18,6 +18,8 @@
 - **中文剧组术语零学习成本**：镜号、景别、运镜、焦段、场次等直接用行业叫法，不做「任务 / 卡片」式翻译。
 - **不做 AI 与云协作**：不做 AI 生成分镜、不做多人实时协作，把复杂度留在分镜本身。
 
+> 声明：本项目为独立开发，与影视飓风 /「闪电分镜」无隶属、合作或背书关系，仅参考了影视前期工具「项目 → 分镜 → 现场 → 导出」的流程组织方式。内置示例项目与参考图均为原创程序化插画。
+
 ## 功能清单
 
 ### 已实现
@@ -51,21 +53,38 @@
 
 ## 快速开始
 
+### 环境要求
+
+- JDK 17
+- Android SDK Platform 34、Build-Tools 34.0.0（Android Studio 或命令行 SDK 均可）
+- 仓库的 Gradle Wrapper 默认使用阿里云镜像；如在海外网络下下载缓慢，可将 `gradle/wrapper/gradle-wrapper.properties` 中的 `distributionUrl` 替换为 `https://services.gradle.org/distributions/gradle-8.7-bin.zip`
+
 ### 构建
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
-export ANDROID_HOME=/data/mycode/.android-sdk
-cd /data/mycode/storyboard-app
+export ANDROID_HOME="$HOME/Android/Sdk"   # 按本机 SDK 路径调整
 ./gradlew :app:assembleDebug
 ```
 
-产物位于 `app/build/outputs/apk/debug/`，交付目录另有重命名副本 `dist/ShotBox-v1.3.0-debug.apk`。
+产物位于 `app/build/outputs/apk/debug/app-debug.apk`，仓库不提交 APK；发布产物见 GitHub Releases。
+
+### 测试
+
+```bash
+./gradlew :app:testDebugUnitTest \
+  --tests 'com.shotbox.app.data.backup.BackupManagerTest' \
+  --tests 'com.shotbox.app.data.image.ImageStoreTest' \
+  --tests 'com.shotbox.app.data.ShotBoxDatabaseTest' \
+  --tests 'com.shotbox.app.export.ExportPagingTest'
+```
+
+Robolectric 截图测试位于 `V12ScreensTest` / `AppSmokeTest`，会向 `docs/screenshots/actual/` 写入图片；无真机环境时部分屏幕可能无法正确渲染，属于已知限制。
 
 ### 安装
 
 ```bash
-adb install -r dist/ShotBox-v1.3.0-debug.apk
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 或把 APK 传到手机，在系统设置中允许「未知来源」后直接安装。覆盖安装 v1.2 会保留 Room 数据与已导入图片，首次启动自动执行 Room v1→v2 迁移（新增可空 `coverImageUri` 列），旧项目回退到程序化封面。
@@ -77,8 +96,7 @@ adb install -r dist/ShotBox-v1.3.0-debug.apk
 | ![详情页封面](docs/screenshots/actual/10-detail-cover.png) | ![故事板连看](docs/screenshots/actual/06-storyboard.png) | ![手绘分镜](docs/screenshots/actual/08-drawing.png) | ![备份恢复](docs/screenshots/actual/09-settings-backup.png) |
 
 > 以上均为 Robolectric 渲染，非真机截图。
-> 现场模式（`07-onsite.png`）截图在无真机环境下画面区未渲染（全黑，界面与字幕正常），
-> 功能已实现，建议真机体验。
+> 现场模式在无真机环境下的 Robolectric 截图画面区未渲染，功能已实现，建议真机体验。
 
 ## 目录结构
 
@@ -146,7 +164,26 @@ storyboard-app/
 | [docs/DESIGN.md](docs/DESIGN.md) | 信息架构、页面与视觉规范 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 分层、数据模型、关键技术决策 |
 | [docs/SAMPLE_PROJECT.md](docs/SAMPLE_PROJECT.md) | 示例项目「30 秒城市短片」逐镜说明 |
+| [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md) | v1.3.0 发布说明草稿（可直接用于 GitHub Release） |
+| [docs/RELEASING.md](docs/RELEASING.md) | 推送到 GitHub、上传 Release 与发布检查清单 |
 | [docs/screenshots/actual/](docs/screenshots/actual/) | 当前实现截图：项目 / 详情（含封面） / 故事板 / 手绘 / 备份（现场模式受 Robolectric 限制未渲染） |
 | [docs/screenshots/design/](docs/screenshots/design/) | 早期 HTML 设计原型（非最终实现） |
 
 > 说明：`docs/screenshots/actual/` 为当前实现的 Robolectric 实际渲染；`docs/screenshots/design/` 为早期 HTML 设计原型，仅作设计沿革参考，与最终界面不完全一致。
+
+## 发布
+
+- 版本标签：`v1.3.0`
+- APK：`ShotBox-v1.3.0-debug.apk`（debug 签名，Android 8.0+）
+- 源码包：`ShotBox-src-v1.3.0.zip`
+- 发布说明：[docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)
+
+## 隐私
+
+- 应用不联网、无账号、无统计 / 崩溃上报 SDK；项目、镜头和参考图只保存在本机。
+- 选择参考图 / 封面时使用系统 Photo Picker（失败时回退系统文件选择器），应用只读取用户本次选中的图片并复制到应用私有目录。
+- 备份 zip 由用户主动生成并通过系统分享；应用不会自动上传。
+
+## 许可证
+
+许可证尚未指定；在添加 `LICENSE` 文件前，代码默认保留所有权利。发布前请确认你希望使用的开源协议（例如 MIT 或 Apache-2.0）。

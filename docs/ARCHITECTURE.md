@@ -21,22 +21,21 @@
 | Coil | 2.6.0 |
 | DI | 无 Hilt；手写 `ViewModelProvider.Factory` |
 
-构建命令（本机环境）：
+构建命令（按本机环境调整路径）：
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
-export ANDROID_HOME=/data/mycode/.android-sdk
+export ANDROID_HOME="$HOME/Android/Sdk"
 export ANDROID_SDK_ROOT=$ANDROID_HOME
-export ANDROID_USER_HOME=/data/mycode/.android
-export GRADLE_USER_HOME=/data/mycode/.gradle
-cd /data/mycode/storyboard-app
+export ANDROID_USER_HOME="$HOME/.android"
+export GRADLE_USER_HOME="$HOME/.gradle"
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
 ```
 
 - `local.properties` 仅本机使用，已加入 `.gitignore`。
 - Wrapper 的 `distributionUrl` 指向阿里云 Gradle 镜像；CI 可改回官方源。
-- Maven 仓库顺序：阿里云 google/public → google() → mavenCentral()。
+- Maven 仓库顺序：google() → mavenCentral() → 阿里云镜像 fallback。
 - 构建产物固定为 `app/build/outputs/apk/debug/app-debug.apk`。
 
 ## 2. 文件所有权
