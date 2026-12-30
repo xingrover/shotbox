@@ -28,8 +28,9 @@ import com.shotbox.app.ui.theme.ShotBoxPrimary
 import com.shotbox.app.ui.theme.ShotBoxSecondary
 
 /**
- * Circular shooting progress. Teal while in progress, amber at 100%.
- * The centre always shows numbers, so progress never relies on colour alone.
+ * Circular shooting progress. Amber (lit) while in progress, teal once every
+ * shot is done. The centre always shows numbers, so progress never relies on
+ * colour alone.
  */
 @Composable
 fun ShotProgressRing(
@@ -46,8 +47,8 @@ fun ShotProgressRing(
         label = "shoot-progress",
     )
     val complete = total > 0 && done >= total
-    val ringColor = if (complete) ShotBoxPrimary else ShotBoxSecondary
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val ringColor = if (complete) ShotBoxSecondary else ShotBoxPrimary
+    val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
 
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {

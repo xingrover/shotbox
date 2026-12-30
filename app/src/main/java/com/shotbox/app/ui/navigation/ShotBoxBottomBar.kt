@@ -11,10 +11,15 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shotbox.app.R
+import com.shotbox.app.ui.theme.ShotBoxDimens
 
 private data class BottomDestination(
     val route: String,
@@ -32,9 +37,19 @@ fun ShotBoxBottomBar(
     currentRoute: String?,
     onNavigate: (String) -> Unit,
 ) {
+    val hairline = MaterialTheme.colorScheme.outlineVariant
     NavigationBar(
         containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
+        modifier = Modifier.drawWithContent {
+            drawContent()
+            drawLine(
+                color = hairline,
+                start = Offset(0f, 0f),
+                end = Offset(size.width, 0f),
+                strokeWidth = ShotBoxDimens.Hairline.toPx(),
+            )
+        },
     ) {
         bottomDestinations.forEach { destination ->
             val label = stringResource(destination.labelRes)
@@ -45,13 +60,14 @@ fun ShotBoxBottomBar(
                     Icon(
                         imageVector = destination.icon,
                         contentDescription = label,
+                        modifier = Modifier.size(22.dp),
                     )
                 },
-                label = { Text(label) },
+                label = { Text(label, style = MaterialTheme.typography.labelMedium) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),

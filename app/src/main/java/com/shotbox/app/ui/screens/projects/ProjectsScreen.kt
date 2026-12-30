@@ -1,5 +1,6 @@
 package com.shotbox.app.ui.screens.projects
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -17,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -35,6 +38,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringArrayResource
@@ -56,6 +62,7 @@ import com.shotbox.app.ui.components.projects.ProjectsLoadingSkeleton
 import com.shotbox.app.ui.components.projects.SearchEmptyState
 import com.shotbox.app.ui.components.projects.SectionHeading
 import com.shotbox.app.ui.components.projects.ConfirmDialog
+import com.shotbox.app.ui.theme.ShotBoxBrushes
 import com.shotbox.app.ui.theme.ShotBoxDimens
 import kotlinx.coroutines.launch
 
@@ -122,24 +129,46 @@ fun ProjectsScreen(onOpenProject: (Long) -> Unit) {
             }
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { showCreateSheet = true },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(24.dp),
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = null,
+            val fabShape = RoundedCornerShape(18.dp)
+            // Gradient fill drawn by the wrapper; the FAB itself is transparent
+            // so Material's tonal elevation does not grey out the amber.
+            Box(
+                modifier = Modifier
+                    .shadow(
+                        elevation = 10.dp,
+                        shape = fabShape,
+                        ambientColor = Color.Black.copy(alpha = 0.5f),
+                        spotColor = Color.Black.copy(alpha = 0.6f),
                     )
-                },
-                text = {
-                    Text(
-                        text = stringResource(R.string.ui_projects_new_title),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                },
-            )
+                    .clip(fabShape)
+                    .background(ShotBoxBrushes.Amber),
+            ) {
+                ExtendedFloatingActionButton(
+                    onClick = { showCreateSheet = true },
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    shape = fabShape,
+                    elevation = FloatingActionButtonDefaults.elevation(
+                        defaultElevation = 0.dp,
+                        pressedElevation = 0.dp,
+                        hoveredElevation = 0.dp,
+                    ),
+                    modifier = Modifier.background(Color.Transparent),
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = stringResource(R.string.ui_projects_new_title),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    },
+                )
+            }
         },
     ) { innerPadding ->
         Box(

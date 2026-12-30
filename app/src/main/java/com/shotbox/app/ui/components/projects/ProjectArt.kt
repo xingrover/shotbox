@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.border
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.shotbox.app.R
+import com.shotbox.app.ui.theme.ShotBoxBrushes
 import com.shotbox.app.ui.theme.ShotBoxPrimary
 import com.shotbox.app.ui.theme.ShotBoxSecondary
 import com.shotbox.app.ui.theme.ShotBoxSurfaceVariant
@@ -410,14 +413,17 @@ private fun DrawScope.drawInterior(base: Color, random: Random) {
     )
 }
 
-/** Brand mark: amber rounded tile with a clapperboard glyph drawn on Canvas. */
+/** Brand mark: amber gradient tile with a clapperboard glyph drawn on Canvas. */
 @Composable
 fun BrandClapperLogo(modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
-            .size(44.dp)
-            .clip(RoundedCornerShape(13.dp))
-            .background(ShotBoxPrimary),
+            .size(46.dp)
+            .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f))
+            .clip(shape)
+            .background(ShotBoxBrushes.Amber)
+            .border(1.dp, Color.White.copy(alpha = 0.18f), shape),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(25.dp)) {

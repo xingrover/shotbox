@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -85,6 +86,8 @@ import com.shotbox.app.domain.model.ShotStatus
 import com.shotbox.app.ui.theme.ShotBoxDimens
 import com.shotbox.app.ui.theme.ShotBoxError
 import com.shotbox.app.ui.theme.ShotBoxOutline
+import com.shotbox.app.ui.theme.ShotBoxOutlineVariant
+import com.shotbox.app.ui.theme.cardSurfaceBrush
 import com.shotbox.app.ui.theme.ShotBoxPrimary
 import com.shotbox.app.ui.theme.ShotBoxSecondary
 import kotlin.math.roundToInt
@@ -216,7 +219,7 @@ fun HeroPreview(
     totalDurationSec: Int,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     val projectName = project.name.ifBlank {
         stringResource(R.string.ui_projects_cover_untitled)
     }
@@ -227,16 +230,17 @@ fun HeroPreview(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .shadow(6.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f))
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, ShotBoxOutline, shape)
+            .background(cardSurfaceBrush())
+            .border(1.dp, ShotBoxOutlineVariant, shape)
             .padding(10.dp),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(Color(0xFF090A0D))
                 .semantics { contentDescription = coverDescription },
         ) {
@@ -326,14 +330,15 @@ fun ProjectStatsStrip(
     doneCount: Int,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     val fraction = if (shotCount == 0) 0f else doneCount.toFloat() / shotCount
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .shadow(6.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f))
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, ShotBoxOutline, shape),
+            .background(cardSurfaceBrush())
+            .border(1.dp, ShotBoxOutlineVariant, shape),
     ) {
         Row(
             modifier = Modifier
@@ -420,8 +425,8 @@ fun DetailQuickActions(
             modifier = Modifier
                 .weight(1.1f)
                 .height(48.dp),
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, ShotBoxOutline),
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, ShotBoxOutlineVariant),
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.onSurface,
@@ -453,7 +458,7 @@ fun DetailQuickActions(
             modifier = Modifier
                 .weight(1f)
                 .height(48.dp),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = ShotBoxPrimary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,

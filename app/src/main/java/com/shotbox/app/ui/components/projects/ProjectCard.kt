@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -45,7 +46,8 @@ import com.shotbox.app.R
 import com.shotbox.app.data.local.relation.ProjectSummary
 import com.shotbox.app.domain.model.AspectRatio
 import com.shotbox.app.ui.theme.ShotBoxError
-import com.shotbox.app.ui.theme.ShotBoxOutline
+import com.shotbox.app.ui.theme.ShotBoxOutlineVariant
+import com.shotbox.app.ui.theme.cardSurfaceBrush
 import java.util.Locale
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -63,7 +65,7 @@ fun ProjectCard(
 ) {
     val project = summary.project
     var menuOpen by remember(project.id) { mutableStateOf(false) }
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     val percent = if (summary.shotCount == 0) {
         0
     } else {
@@ -84,9 +86,15 @@ fun ProjectCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .shadow(
+                    elevation = 6.dp,
+                    shape = shape,
+                    ambientColor = Color.Black.copy(alpha = 0.5f),
+                    spotColor = Color.Black.copy(alpha = 0.6f),
+                )
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, ShotBoxOutline, shape)
+                .background(cardSurfaceBrush())
+                .border(1.dp, ShotBoxOutlineVariant, shape)
                 .combinedClickable(
                     onClick = onOpen,
                     onLongClick = { menuOpen = true },

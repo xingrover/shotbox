@@ -2,8 +2,8 @@
 
 安卓离线分镜辅助工具：用中文剧组术语，把「场次—镜头—拍摄清单—分镜表 PDF」一条流程走完，不需要联网。
 
-> 当前版本 **v1.3.0**（versionCode 4，2026-11-07，debug 签名）。
-> 新增**封面自定义**与**画幅仅记录**（画幅不再改变封面）；v1.2 的故事板连看、现场模式、手绘分镜、备份 / 恢复全部保留，v1.0–v1.2 产物存档。
+> 当前版本 **v1.4.0**（versionCode 5，2026-12-30，debug 签名）。
+> 本版为 **「暗房 2.0」界面美术刷新**：全新五阶暖炭灰表面体系、更亮的琥珀主色、卡片渐变材质与阴影、等宽数字排版、渐变进度与按钮、场记板空状态。功能与 v1.3.0 完全一致，数据与备份格式不变。
 
 ![项目列表](docs/screenshots/actual/01-projects.png)
 
@@ -57,7 +57,7 @@
 
 - JDK 17
 - Android SDK Platform 34、Build-Tools 34.0.0（Android Studio 或命令行 SDK 均可）
-- 仓库的 Gradle Wrapper 默认使用阿里云镜像；如在海外网络下下载缓慢，可将 `gradle/wrapper/gradle-wrapper.properties` 中的 `distributionUrl` 替换为 `https://services.gradle.org/distributions/gradle-8.7-bin.zip`
+- 仓库的 Gradle Wrapper 默认使用腾讯云 Gradle 镜像（国内实测约 10MB/s，阿里云 macports 镜像仅约 20KB/s）；如在海外网络下，可将 `gradle/wrapper/gradle-wrapper.properties` 中的 `distributionUrl` 替换为 `https://services.gradle.org/distributions/gradle-8.7-bin.zip`
 
 ### 构建
 
@@ -119,6 +119,16 @@ storyboard-app/
 
 ## 版本记录
 
+### v1.4.0 — 「暗房 2.0」界面美术刷新
+
+- **表面体系**：从两级灰升级为五阶暖炭灰（`surfaceContainerLowest … Highest`），底部弹层、菜单、对话框各自获得正确的抬升层级；`surfaceTint` 关闭，避免 M3 默认的紫色叠色。
+- **品牌色**：琥珀主色提亮到 `#F7B84B`，新增 `primaryContainer #3A2A12 / onPrimaryContainer #FFD9A0` 作为选中态；青色与珊瑚色只保留给「次要」与「需重拍」。
+- **卡片材质**：项目卡、详情封面卡、统计条改为「上浅下深的渐变表面 + 1dp 暗描边 + 柔和投影」，圆角统一到 20dp；主按钮与新建 FAB 使用琥珀→钨丝橙渐变，进度条改为同向渐变。
+- **排版**：标题字重加粗并收紧字距，去掉系统字体上下多余留白；新增 `EyebrowStyle` 与 `NumericStyle`（等宽 + tabular figures）。
+- **组件**：品牌 Logo 改为渐变方块并带投影；空状态从通用 Info 图标改为场记板线稿；底栏加发丝分隔线、选中态改为琥珀容器；搜索框圆角 16dp。
+- **状态**：拍摄进度环改为「进行中琥珀、全部完成青色」，与全站「琥珀 = 待完成的光 / 青色 = 已完成」一致。
+- `versionCode 5` / `versionName 1.4.0`；无数据库变更。
+
 ### v1.3.0 — 封面自定义与画幅解耦
 
 - **所有项目都能改封面**：项目卡菜单与详情页菜单新增「更换封面」，编辑器提供 5 个预设色（琥珀 / 砖红 / 松绿 / 夜蓝 / 暮紫）与自定义 HEX 色（`#RRGGBB`，非法输入直接拒绝）、从相册选图（Photo Picker，失败回退文件选择器）、移除图片、恢复默认；预览固定 16:9，保存只写封面色与 `coverImageUri`。
@@ -164,7 +174,8 @@ storyboard-app/
 | [docs/DESIGN.md](docs/DESIGN.md) | 信息架构、页面与视觉规范 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 分层、数据模型、关键技术决策 |
 | [docs/SAMPLE_PROJECT.md](docs/SAMPLE_PROJECT.md) | 示例项目「30 秒城市短片」逐镜说明 |
-| [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md) | v1.3.0 发布说明草稿（可直接用于 GitHub Release） |
+| [docs/RELEASE_NOTES_v1.4.0.md](docs/RELEASE_NOTES_v1.4.0.md) | v1.4.0 发布说明（可直接用于 GitHub Release） |
+| [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md) | v1.3.0 发布说明 |
 | [docs/RELEASING.md](docs/RELEASING.md) | 推送到 GitHub、上传 Release 与发布检查清单 |
 | [docs/screenshots/actual/](docs/screenshots/actual/) | 当前实现截图：项目 / 详情（含封面） / 故事板 / 手绘 / 备份（现场模式受 Robolectric 限制未渲染） |
 | [docs/screenshots/design/](docs/screenshots/design/) | 早期 HTML 设计原型（非最终实现） |
@@ -175,10 +186,10 @@ storyboard-app/
 
 - GitHub 仓库：[xingrover/shotbox](https://github.com/xingrover/shotbox)
 - Releases：[github.com/xingrover/shotbox/releases](https://github.com/xingrover/shotbox/releases)
-- 版本标签：`v1.3.0`
-- APK：`ShotBox-v1.3.0-debug.apk`（debug 签名，Android 8.0+）
-- 源码包：`ShotBox-src-v1.3.0.zip`
-- 发布说明：[docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)
+- 版本标签：`v1.4.0`
+- APK：`ShotBox-v1.4.0-debug.apk`（debug 签名，Android 8.0+）
+- 源码包：`ShotBox-src-v1.4.0.zip`
+- 发布说明：[docs/RELEASE_NOTES_v1.4.0.md](docs/RELEASE_NOTES_v1.4.0.md)
 - 推送 `v*` 标签后由 GitHub Actions 自动创建 / 更新 Release，附件来自 `release-assets` 分支。
 
 ## 隐私

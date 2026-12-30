@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
@@ -62,11 +63,15 @@ import androidx.compose.ui.unit.sp
 import com.shotbox.app.R
 import com.shotbox.app.domain.model.AspectRatio
 import com.shotbox.app.domain.model.ShotStatus
+import com.shotbox.app.ui.theme.ShotBoxBrushes
 import com.shotbox.app.ui.theme.ShotBoxDimens
 import com.shotbox.app.ui.theme.ShotBoxError
 import com.shotbox.app.ui.theme.ShotBoxOnSurfaceVariant
 import com.shotbox.app.ui.theme.ShotBoxOutline
+import com.shotbox.app.ui.theme.ShotBoxOutlineVariant
 import com.shotbox.app.ui.theme.ShotBoxPrimary
+import com.shotbox.app.ui.theme.ShotBoxPrimaryContainer
+import com.shotbox.app.ui.theme.ShotBoxPrimarySoft
 import com.shotbox.app.ui.theme.ShotBoxSecondary
 
 /** Monospace, tabular figures for numbers and metadata. */
@@ -163,11 +168,11 @@ fun ProjectSearchField(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-                    .border(1.dp, ShotBoxOutline, RoundedCornerShape(14.dp))
-                    .padding(start = ShotBoxDimens.Space12, end = ShotBoxDimens.Space4),
+                    .height(50.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .border(1.dp, ShotBoxOutlineVariant, RoundedCornerShape(16.dp))
+                    .padding(start = ShotBoxDimens.Space16, end = ShotBoxDimens.Space4),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -304,15 +309,18 @@ fun ProgressPill(
     percent: Int,
     modifier: Modifier = Modifier,
 ) {
+    val complete = percent >= 100
+    val container = if (complete) MaterialTheme.colorScheme.secondaryContainer else ShotBoxPrimaryContainer
+    val content = if (complete) MaterialTheme.colorScheme.onSecondaryContainer else ShotBoxPrimarySoft
     Text(
         text = stringResource(R.string.ui_projects_percent, percent),
         modifier = modifier
             .clip(CircleShape)
-            .background(ShotBoxPrimary.copy(alpha = 0.1f))
-            .border(1.dp, ShotBoxPrimary.copy(alpha = 0.28f), CircleShape)
-            .padding(horizontal = 9.dp, vertical = 4.dp),
+            .background(container)
+            .border(1.dp, content.copy(alpha = 0.22f), CircleShape)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
         style = MaterialTheme.typography.labelSmall.merge(MonoTextStyle),
-        color = ShotBoxPrimary,
+        color = content,
         maxLines = 1,
     )
 }
@@ -379,8 +387,9 @@ fun SceneNumberBadge(
 fun ThinProgressBar(
     fraction: Float,
     modifier: Modifier = Modifier,
-    color: Color = ShotBoxSecondary,
-    trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    color: Color = ShotBoxPrimary,
+    brush: Brush? = ShotBoxBrushes.Progress,
+    trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     height: androidx.compose.ui.unit.Dp = 3.dp,
 ) {
     val target = fraction.coerceIn(0f, 1f)
@@ -401,7 +410,7 @@ fun ThinProgressBar(
                 .fillMaxWidth(animated)
                 .fillMaxHeight()
                 .clip(CircleShape)
-                .background(color),
+                .background(brush ?: SolidColor(color)),
         )
     }
 }
