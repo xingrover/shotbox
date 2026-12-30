@@ -205,10 +205,13 @@ class StoryboardRepository(
             val scene = sceneDao.getScene(sceneId) ?: error("Scene $sceneId not found")
             val timestamp = now()
             val orderIndex = shotDao.maxOrderIndex(sceneId) + 1
+            // New shots land at the end of the final-cut timeline.
+            val editOrder = shotDao.maxEditOrder(scene.projectId) + 1
             val shotId = shotDao.insert(
                 Shot(
                     sceneId = sceneId,
                     orderIndex = orderIndex,
+                    editOrder = editOrder,
                     shotNumber = shotNumber,
                     shotSize = shotSize.name,
                     cameraMove = cameraMove.name,
@@ -250,6 +253,32 @@ class StoryboardRepository(
             val timestamp = now()
             shotDao.updateStatus(shotId, status.name, timestamp)
             projectDao.touch(scene.projectId, timestamp)
+        }
+    }
+
+    /**
+     * Applies a new project-wide edit order ("剪辑顺序"). [orderedShotIds] is
+     * the full timeline as the user sees it; ids that do not belong to the
+     * project are ignored and any shot missing from the list is kept at the end
+     * in its previous relative order. Positions are renumbered 0..n-1.
+     */
+    suspend fun reorderShotsByEditOrder(projectId: Long, orderedShotIds: List<Long>) {
+        if (orderedShotIds.isEmpty()) return
+        database.withTransaction {
+            val existing = shotDao.getShotsForProjectByEditOrder(projectId)
+            if (existing.isEmpty()) return@withTransaction
+            val existingIds = existing.map { it.id }.toSet()
+            val head = orderedShotIds.filter { it in existingIds }.distinct()
+            val headIds = head.toSet()
+            val tail = existing.map { it.id }.filter { it !in headIds }
+            val timestamp = now()
+            val editOrderById = existing.associate { it.id to it.editOrder }
+            (head + tail).forEachIndexed { index, shotId ->
+                if (editOrderById[shotId] != index) {
+                    shotDao.updateEditOrder(shotId, index, timestamp)
+                }
+            }
+            projectDao.touch(projectId, timestamp)
         }
     }
 

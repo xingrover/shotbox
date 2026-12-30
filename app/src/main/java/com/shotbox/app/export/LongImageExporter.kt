@@ -42,7 +42,7 @@ internal class LongImageExporter(
     private val labels = ExportLabels(context)
 
     fun write(detail: ProjectDetail, destination: File) {
-        val scenes = detail.exportScenes()
+        val scenes = detail.exportScenes(options.order)
         if (scenes.isEmpty()) {
             throw IOException("No shots to export")
         }
@@ -228,7 +228,7 @@ internal class LongImageExporter(
             context.getString(
                 R.string.export_cover_meta,
                 labels.aspect(detail.project.aspectRatio),
-                detail.exportScenes().size,
+                detail.scenes.count { it.shots.isNotEmpty() },
                 detail.shotCount,
             ),
             PADDING,

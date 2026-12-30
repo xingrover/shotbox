@@ -100,6 +100,34 @@ class ShotBoxDatabaseTest {
         assertNull(database.projectDao().getProject(projectId)?.coverImageUri)
     }
 
+    @Test
+    fun editOrderQueryReturnsInterleavedShotsAcrossScenes() = runTest {
+        val projectId = database.projectDao().insert(project())
+        val sceneA = database.sceneDao().insert(scene(projectId, orderIndex = 0, number = "1"))
+        val sceneB = database.sceneDao().insert(scene(projectId, orderIndex = 1, number = "2"))
+        // Scene order: A0, A1, B0.  Edit order: A0, B0, A1.
+        database.shotDao().insert(
+            shot(sceneA, durationSec = 2, status = ShotStatus.TODO, order = 0)
+                .copy(editOrder = 0, shotNumber = "1-1"),
+        )
+        database.shotDao().insert(
+            shot(sceneA, durationSec = 2, status = ShotStatus.TODO, order = 1)
+                .copy(editOrder = 2, shotNumber = "1-2"),
+        )
+        database.shotDao().insert(
+            shot(sceneB, durationSec = 2, status = ShotStatus.TODO, order = 0)
+                .copy(editOrder = 1, shotNumber = "2-1"),
+        )
+
+        val byEdit = database.shotDao().getShotsForProjectByEditOrder(projectId)
+        // Scene-ordered detail still groups by scene.
+        val detail = database.projectDao().observeProjectDetail(projectId).first()
+
+        assertEquals(listOf("1-1", "2-1", "1-2"), byEdit.map { it.shotNumber })
+        assertEquals(2, database.shotDao().maxEditOrder(projectId))
+        assertEquals(listOf("1-1", "1-2"), detail?.scenes?.first()?.shots?.map { it.shotNumber })
+    }
+
     private fun project(coverImageUri: String? = null) = Project(
         name = "测试项目",
         aspectRatio = AspectRatio.R16_9.name,

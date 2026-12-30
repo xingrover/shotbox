@@ -629,6 +629,10 @@ fun ShotCard(
     onOpen: () -> Unit,
     onMoveTo: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** Small chip naming the owning scene; only shown in the flat 剪辑顺序 list. */
+    sceneLabel: String? = null,
+    /** Badge with the final-cut position (e.g. `剪辑 03`); timeline list only. */
+    orderLabel: String? = null,
 ) {
     val shape = RoundedCornerShape(16.dp)
     val haptics = LocalHapticFeedback.current
@@ -759,6 +763,14 @@ fun ShotCard(
                         .align(Alignment.TopEnd)
                         .padding(ShotBoxDimens.Space8),
                 )
+                if (orderLabel != null) {
+                    OverlayBadge(
+                        text = orderLabel,
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(ShotBoxDimens.Space8),
+                    )
+                }
                 OverlayBadge(
                     text = formatDuration(shot.durationSec),
                     modifier = Modifier
@@ -778,6 +790,9 @@ fun ShotCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (!sceneLabel.isNullOrBlank()) {
+                        TagChip(text = sceneLabel)
+                    }
                     TagChip(text = stringResource(shotSize.labelRes), accent = true)
                     TagChip(text = stringResource(cameraMove.labelRes))
                     if (shot.lens.isNotBlank()) {
@@ -807,6 +822,7 @@ fun ShotCard(
 fun AddShotButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    label: String? = null,
 ) {
     val shape = RoundedCornerShape(12.dp)
     Row(
@@ -828,7 +844,7 @@ fun AddShotButton(
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            text = stringResource(R.string.ui_projects_scene_add_shot),
+            text = label ?: stringResource(R.string.ui_projects_scene_add_shot),
             style = MaterialTheme.typography.labelLarge,
             color = ShotBoxPrimary,
         )

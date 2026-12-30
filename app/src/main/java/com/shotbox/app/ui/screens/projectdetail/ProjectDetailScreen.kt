@@ -1,6 +1,10 @@
 package com.shotbox.app.ui.screens.projectdetail
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,11 +19,16 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,15 +39,18 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -51,8 +63,10 @@ import com.shotbox.app.data.local.entity.Scene
 import com.shotbox.app.data.local.relation.ProjectDetail
 import com.shotbox.app.data.local.relation.SceneWithShots
 import com.shotbox.app.data.local.relation.shotCount
+import com.shotbox.app.data.local.relation.timelineEntries
 import com.shotbox.app.data.local.relation.totalDurationSec
 import com.shotbox.app.domain.model.AspectRatio
+import com.shotbox.app.domain.model.ShotOrder
 import com.shotbox.app.domain.model.ShotStatus
 import com.shotbox.app.ui.common.rememberShotBoxViewModelFactory
 import com.shotbox.app.ui.components.EmptyState
@@ -68,8 +82,11 @@ import com.shotbox.app.ui.components.projects.ProjectStatsStrip
 import com.shotbox.app.ui.components.projects.RatioSegmentedControl
 import com.shotbox.app.ui.components.projects.SceneEditSheet
 import com.shotbox.app.ui.components.projects.SceneHeader
+import com.shotbox.app.ui.components.projects.SceneNumberBadge
 import com.shotbox.app.ui.components.projects.ShotCard
+import com.shotbox.app.ui.components.projects.ShotOrderSwitch
 import com.shotbox.app.ui.components.projects.StoryboardHeader
+import com.shotbox.app.ui.components.projects.TimelineSectionHint
 import com.shotbox.app.ui.components.projects.nextSceneNumber
 import com.shotbox.app.ui.components.storyboard.DetailEntryActions
 import com.shotbox.app.ui.theme.ShotBoxDimens
@@ -101,6 +118,10 @@ fun ProjectDetailScreen(
     var showSceneSheet by remember { mutableStateOf(false) }
     var editingScene by remember { mutableStateOf<Scene?>(null) }
     var deletingScene by remember { mutableStateOf<SceneWithShots?>(null) }
+    var showScenePicker by remember { mutableStateOf(false) }
+    // "按场次" / "剪辑顺序": persisted across rotation for this project.
+    var orderName by rememberSaveable(projectId) { mutableStateOf(ShotOrder.SCENE.name) }
+    val shotOrder = ShotOrder.valueOf(orderName)
 
     val detail = (state as? ProjectDetailUiState.Success)?.detail
     val project = detail?.project
@@ -215,6 +236,8 @@ fun ProjectDetailScreen(
                 is ProjectDetailUiState.Success -> {
                     DetailContent(
                         detail = current.detail,
+                        order = shotOrder,
+                        onOrderChange = { shotOrderNext -> orderName = shotOrderNext.name },
                         onRatioSelect = viewModel::updateAspectRatio,
                         onOpenShot = onOpenShot,
                         onOpenShootList = onOpenShootList,
@@ -231,6 +254,8 @@ fun ProjectDetailScreen(
                         onDeleteScene = { sceneWithShots -> deletingScene = sceneWithShots },
                         onAddShot = viewModel::createShot,
                         onMoveShot = viewModel::moveShot,
+                        onMoveTimelineShot = viewModel::moveTimelineShot,
+                        onRequestPickSceneForShot = { showScenePicker = true },
                     )
                 }
             }
@@ -256,6 +281,23 @@ fun ProjectDetailScreen(
                 }
                 showSceneSheet = false
                 editingScene = null
+            },
+        )
+    }
+
+    if (showScenePicker && detail != null) {
+        ScenePickerDialog(
+            scenes = detail.scenes.map { it.scene },
+            onDismiss = { showScenePicker = false },
+            onPick = { sceneId ->
+                showScenePicker = false
+                detail.scenes.firstOrNull { it.scene.id == sceneId }
+                    ?.let(viewModel::createShot)
+            },
+            onCreateScene = {
+                showScenePicker = false
+                editingScene = null
+                showSceneSheet = true
             },
         )
     }
@@ -364,9 +406,12 @@ private fun SimpleDetailTopBar(onBack: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DetailContent(
     detail: ProjectDetail,
+    order: ShotOrder,
+    onOrderChange: (ShotOrder) -> Unit,
     onRatioSelect: (AspectRatio) -> Unit,
     onOpenShot: (Long) -> Unit,
     onOpenShootList: () -> Unit,
@@ -377,6 +422,8 @@ private fun DetailContent(
     onDeleteScene: (SceneWithShots) -> Unit,
     onAddShot: (SceneWithShots) -> Unit,
     onMoveShot: (Long, Int) -> Unit,
+    onMoveTimelineShot: (Long, Int) -> Unit,
+    onRequestPickSceneForShot: () -> Unit,
 ) {
     val ratio = AspectRatio.fromStorage(detail.project.aspectRatio)
     val firstScene = detail.scenes.firstOrNull()
@@ -385,112 +432,270 @@ private fun DetailContent(
     val doneCount = detail.scenes.sumOf { sceneWithShots ->
         sceneWithShots.shots.count { ShotStatus.fromStorage(it.status) == ShotStatus.DONE }
     }
+    val timeline = remember(detail) { detail.timelineEntries() }
+    val sceneListState = rememberLazyListState()
+    val timelineListState = rememberLazyListState()
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = ShotBoxDimens.Space16,
-            end = ShotBoxDimens.Space16,
-            top = ShotBoxDimens.Space12,
-            bottom = ShotBoxDimens.Space32,
-        ),
-    ) {
-        item(key = "overview") {
-            Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(ShotBoxDimens.Space12),
-                ) {
+    // 220 ms cross-fade between "按场次" and "剪辑顺序"; each mode keeps its
+    // own scroll position so flipping back and forth does not lose place.
+    Crossfade(
+        targetState = order,
+        animationSpec = tween(durationMillis = 220),
+        label = "shotOrderContent",
+    ) { mode ->
+        LazyColumn(
+            state = if (mode == ShotOrder.SCENE) sceneListState else timelineListState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = ShotBoxDimens.Space16,
+                end = ShotBoxDimens.Space16,
+                top = ShotBoxDimens.Space12,
+                bottom = ShotBoxDimens.Space32,
+            ),
+        ) {
+            item(key = "overview") {
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(ShotBoxDimens.Space12),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.ui_projects_detail_ratio),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        RatioSegmentedControl(
+                            selected = ratio,
+                            onSelect = onRatioSelect,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(ShotBoxDimens.Space8))
                     Text(
-                        text = stringResource(R.string.ui_projects_detail_ratio),
-                        style = MaterialTheme.typography.labelMedium,
+                        text = stringResource(R.string.ui_projects_detail_ratio_hint),
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    RatioSegmentedControl(
-                        selected = ratio,
-                        onSelect = onRatioSelect,
-                        modifier = Modifier.weight(1f),
+                    Spacer(Modifier.height(ShotBoxDimens.Space16))
+                    HeroPreview(
+                        project = detail.project,
+                        scene = firstScene?.scene,
+                        totalDurationSec = totalDuration,
                     )
+                    Spacer(Modifier.height(ShotBoxDimens.Space16))
+                    ProjectStatsStrip(
+                        shotCount = shotCount,
+                        totalDurationSec = totalDuration,
+                        doneCount = doneCount,
+                    )
+                    Spacer(Modifier.height(ShotBoxDimens.Space16))
+                    DetailEntryActions(
+                        onOpenShootList = onOpenShootList,
+                        onOpenStoryboard = onOpenStoryboard,
+                        onExport = onExport,
+                    )
+                    Spacer(Modifier.height(ShotBoxDimens.Space24))
+                    ShotOrderSwitch(
+                        selected = order,
+                        onSelect = onOrderChange,
+                        sceneCount = detail.scenes.size,
+                        shotCount = shotCount,
+                    )
+                    Spacer(Modifier.height(ShotBoxDimens.Space16))
+                    StoryboardHeader(
+                        sceneCount = detail.scenes.size,
+                        shotCount = shotCount,
+                    )
+                    Spacer(Modifier.height(ShotBoxDimens.Space8))
                 }
-                Spacer(Modifier.height(ShotBoxDimens.Space8))
-                Text(
-                    text = stringResource(R.string.ui_projects_detail_ratio_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(ShotBoxDimens.Space16))
-                HeroPreview(
-                    project = detail.project,
-                    scene = firstScene?.scene,
-                    totalDurationSec = totalDuration,
-                )
-                Spacer(Modifier.height(ShotBoxDimens.Space16))
-                ProjectStatsStrip(
-                    shotCount = shotCount,
-                    totalDurationSec = totalDuration,
-                    doneCount = doneCount,
-                )
-                Spacer(Modifier.height(ShotBoxDimens.Space16))
-                DetailEntryActions(
-                    onOpenShootList = onOpenShootList,
-                    onOpenStoryboard = onOpenStoryboard,
-                    onExport = onExport,
-                )
-                Spacer(Modifier.height(ShotBoxDimens.Space24))
-                StoryboardHeader(
-                    sceneCount = detail.scenes.size,
-                    shotCount = shotCount,
-                )
-                Spacer(Modifier.height(ShotBoxDimens.Space8))
             }
-        }
 
-        if (detail.scenes.isEmpty()) {
-            item(key = "no_scenes") {
-                EmptyArtState(
-                    title = stringResource(R.string.ui_projects_scene_empty_title),
-                    description = stringResource(R.string.ui_projects_scene_empty_description),
-                    actionLabel = stringResource(R.string.ui_projects_scene_empty_action),
-                    onAction = onCreateScene,
-                )
-            }
-        } else {
-            detail.scenes.forEach { sceneWithShots ->
-                item(key = "scene_${sceneWithShots.scene.id}") {
-                    Column {
-                        SceneHeader(
-                            scene = sceneWithShots,
-                            onEdit = { onEditScene(sceneWithShots.scene) },
-                            onDelete = { onDeleteScene(sceneWithShots) },
-                            onAddShot = { onAddShot(sceneWithShots) },
+            when {
+                detail.scenes.isEmpty() -> {
+                    item(key = "no_scenes") {
+                        EmptyArtState(
+                            title = stringResource(R.string.ui_projects_scene_empty_title),
+                            description = stringResource(R.string.ui_projects_scene_empty_description),
+                            actionLabel = stringResource(R.string.ui_projects_scene_empty_action),
+                            onAction = onCreateScene,
                         )
-                        Spacer(Modifier.height(ShotBoxDimens.Space12))
                     }
                 }
-                itemsIndexed(
-                    items = sceneWithShots.shots,
-                    key = { _, shot -> "shot_${shot.id}" },
-                ) { index, shot ->
-                    Column {
-                        ShotCard(
-                            shot = shot,
-                            coverColor = detail.project.coverColor,
-                            index = index,
-                            shotCount = sceneWithShots.shots.size,
-                            onOpen = { onOpenShot(shot.id) },
-                            onMoveTo = { targetIndex -> onMoveShot(shot.id, targetIndex) },
-                        )
-                        Spacer(Modifier.height(ShotBoxDimens.Space12))
+
+                mode == ShotOrder.SCENE -> {
+                    detail.scenes.forEach { sceneWithShots ->
+                        item(key = "scene_${sceneWithShots.scene.id}") {
+                            Column {
+                                SceneHeader(
+                                    scene = sceneWithShots,
+                                    onEdit = { onEditScene(sceneWithShots.scene) },
+                                    onDelete = { onDeleteScene(sceneWithShots) },
+                                    onAddShot = { onAddShot(sceneWithShots) },
+                                )
+                                Spacer(Modifier.height(ShotBoxDimens.Space12))
+                            }
+                        }
+                        itemsIndexed(
+                            items = sceneWithShots.shots,
+                            key = { _, shot -> "shot_${shot.id}" },
+                        ) { index, shot ->
+                            Column(modifier = Modifier.animateItemPlacement()) {
+                                ShotCard(
+                                    shot = shot,
+                                    coverColor = detail.project.coverColor,
+                                    index = index,
+                                    shotCount = sceneWithShots.shots.size,
+                                    onOpen = { onOpenShot(shot.id) },
+                                    onMoveTo = { targetIndex -> onMoveShot(shot.id, targetIndex) },
+                                )
+                                Spacer(Modifier.height(ShotBoxDimens.Space12))
+                            }
+                        }
+                        item(key = "add_shot_${sceneWithShots.scene.id}") {
+                            Column {
+                                AddShotButton(onClick = { onAddShot(sceneWithShots) })
+                                Spacer(Modifier.height(ShotBoxDimens.Space24))
+                            }
+                        }
                     }
                 }
-                item(key = "add_shot_${sceneWithShots.scene.id}") {
-                    Column {
-                        AddShotButton(onClick = { onAddShot(sceneWithShots) })
-                        Spacer(Modifier.height(ShotBoxDimens.Space24))
+
+                timeline.isEmpty() -> {
+                    item(key = "timeline_empty") {
+                        EmptyArtState(
+                            title = stringResource(R.string.ui_projects_timeline_empty_title),
+                            description = stringResource(R.string.ui_projects_timeline_empty_desc),
+                            actionLabel = stringResource(R.string.ui_projects_timeline_empty_action),
+                            onAction = { onOrderChange(ShotOrder.SCENE) },
+                        )
+                    }
+                }
+
+                else -> {
+                    item(key = "timeline_hint") {
+                        Column {
+                            TimelineSectionHint()
+                            Spacer(Modifier.height(ShotBoxDimens.Space12))
+                        }
+                    }
+                    itemsIndexed(
+                        items = timeline,
+                        key = { _, entry -> "timeline_${entry.shot.id}" },
+                    ) { index, entry ->
+                        val sceneTitle = entry.scene.title.ifBlank {
+                            stringResource(R.string.ui_projects_scene_untitled)
+                        }
+                        val sceneNumber = entry.scene.number.ifBlank { "—" }
+                        Column(modifier = Modifier.animateItemPlacement()) {
+                            ShotCard(
+                                shot = entry.shot,
+                                coverColor = detail.project.coverColor,
+                                index = index,
+                                shotCount = timeline.size,
+                                sceneLabel = stringResource(
+                                    R.string.ui_projects_scene_label_card,
+                                    sceneNumber,
+                                    sceneTitle,
+                                ),
+                                orderLabel = stringResource(
+                                    R.string.ui_projects_timeline_badge,
+                                    index + 1,
+                                ),
+                                onOpen = { onOpenShot(entry.shot.id) },
+                                onMoveTo = { targetIndex ->
+                                    onMoveTimelineShot(entry.shot.id, targetIndex)
+                                },
+                            )
+                            Spacer(Modifier.height(ShotBoxDimens.Space12))
+                        }
+                    }
+                    item(key = "timeline_add") {
+                        Column {
+                            AddShotButton(
+                                onClick = onRequestPickSceneForShot,
+                                label = stringResource(R.string.ui_projects_timeline_add),
+                            )
+                            Spacer(Modifier.height(ShotBoxDimens.Space24))
+                        }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun ScenePickerDialog(
+    scenes: List<Scene>,
+    onDismiss: () -> Unit,
+    onPick: (Long) -> Unit,
+    onCreateScene: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = {
+            Text(
+                text = stringResource(R.string.ui_projects_scene_picker_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                scenes.forEach { scene ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onPick(scene.id) }
+                            .padding(horizontal = 4.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SceneNumberBadge(scene.number)
+                        Spacer(Modifier.width(ShotBoxDimens.Space12))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = scene.title.ifBlank {
+                                    stringResource(R.string.ui_projects_scene_untitled)
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                            )
+                            if (scene.location.isNotBlank()) {
+                                Text(
+                                    text = scene.location,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onCreateScene) {
+                Text(
+                    text = stringResource(R.string.ui_projects_scene_picker_new),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = stringResource(R.string.ui_projects_action_cancel),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+    )
 }

@@ -24,6 +24,7 @@ import java.io.FileOutputStream
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -165,13 +166,17 @@ class AppSmokeTest {
         val loader = Coil.imageLoader(context)
         return runBlocking {
             uris.count { uri ->
+                // Only warms Coil's cache for prettier screenshots; never let a
+                // stalled image decode (or a paused Robolectric looper) hang CI.
                 val result = runCatching {
-                    loader.execute(
-                        ImageRequest.Builder(context)
-                            .data(uri)
-                            .allowHardware(false)
-                            .build(),
-                    )
+                    withTimeoutOrNull(2_500) {
+                        loader.execute(
+                            ImageRequest.Builder(context)
+                                .data(uri)
+                                .allowHardware(false)
+                                .build(),
+                        )
+                    }
                 }
                 val drawable = result.getOrNull()?.drawable
                 println("Coil load $uri -> ${result.exceptionOrNull() ?: drawable?.javaClass?.simpleName}")

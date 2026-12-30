@@ -3,14 +3,16 @@ package com.shotbox.app.ui.components.storyboard
 import com.shotbox.app.data.local.entity.Scene
 import com.shotbox.app.data.local.entity.Shot
 import com.shotbox.app.data.local.relation.ProjectDetail
+import com.shotbox.app.data.local.relation.timelineEntries
 import com.shotbox.app.domain.model.ShotStatus
 
 /**
  * One flat animatic frame: a shot plus the scene it belongs to.
  *
- * [globalIndex] is the position inside the whole project, [sceneIndex] the
- * position inside its scene and [isSceneStart] marks the first frame of a scene
- * so the film strip can render the scene label only once.
+ * [globalIndex] is the position inside the whole project in edit order, while
+ * [sceneIndex] counts shots inside the current contiguous run of this scene
+ * and [isSceneStart] marks the first frame of such a run, so the film strip
+ * and HUD can label scenes even when the edit cuts back to a scene later.
  */
 data class StoryFrame(
     val scene: Scene,
@@ -31,21 +33,27 @@ data class StorySceneFilter(
     val count: Int,
 )
 
-/** Flattens [ProjectDetail.scenes] (already scene/shot ordered) into frames. */
+/**
+ * Flattens the project into frames in edit / final-cut order ("剪辑顺序").
+ * This is the order the film will actually play, not the shooting order.
+ */
 fun buildStoryFrames(detail: ProjectDetail): List<StoryFrame> {
     val frames = ArrayList<StoryFrame>()
-    var globalIndex = 0
-    detail.scenes.forEach { sceneWithShots ->
-        sceneWithShots.shots.forEachIndexed { sceneIndex, shot ->
-            frames += StoryFrame(
-                scene = sceneWithShots.scene,
-                shot = shot,
-                globalIndex = globalIndex,
-                sceneIndex = sceneIndex,
-                isSceneStart = sceneIndex == 0,
-            )
-            globalIndex += 1
+    var previousSceneId = -1L
+    var sceneIndex = 0
+    detail.timelineEntries().forEachIndexed { globalIndex, entry ->
+        if (entry.scene.id != previousSceneId) {
+            previousSceneId = entry.scene.id
+            sceneIndex = 0
         }
+        frames += StoryFrame(
+            scene = entry.scene,
+            shot = entry.shot,
+            globalIndex = globalIndex,
+            sceneIndex = sceneIndex,
+            isSceneStart = sceneIndex == 0,
+        )
+        sceneIndex += 1
     }
     return frames
 }

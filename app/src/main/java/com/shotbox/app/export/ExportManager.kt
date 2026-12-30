@@ -10,6 +10,7 @@ import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import com.shotbox.app.R
 import com.shotbox.app.data.local.relation.ProjectDetail
+import com.shotbox.app.domain.model.ShotOrder
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -34,7 +35,7 @@ class ExportManager(context: Context) {
 
     suspend fun exportPdf(detail: ProjectDetail, options: ExportOptions): File =
         withContext(Dispatchers.IO) {
-            val pages = ExportPaging.paginate(detail.exportScenes().map { it.shots.size })
+            val pages = ExportPaging.paginate(detail.exportScenes(options.order).map { it.shots.size })
             if (pages.isEmpty()) throw IOException("No shots to export")
 
             val timestamp = System.currentTimeMillis()
@@ -81,7 +82,7 @@ class ExportManager(context: Context) {
 
     suspend fun exportLongImage(detail: ProjectDetail, options: ExportOptions): File =
         withContext(Dispatchers.IO) {
-            if (detail.exportScenes().isEmpty()) throw IOException("No shots to export")
+            if (detail.exportScenes(options.order).isEmpty()) throw IOException("No shots to export")
 
             val timestamp = System.currentTimeMillis()
             val file = newExportFile(
@@ -136,8 +137,8 @@ class ExportManager(context: Context) {
 
     // --------------------------------------------------------------- Preview
 
-    fun pageCount(detail: ProjectDetail): Int =
-        ExportPaging.paginate(detail.exportScenes().map { it.shots.size }).size
+    fun pageCount(detail: ProjectDetail, order: ShotOrder = ShotOrder.SCENE): Int =
+        ExportPaging.paginate(detail.exportScenes(order).map { it.shots.size }).size
 
     /** `2.39:1 · 3 场 · 12 镜 · 总时长 00:30.0` */
     fun summary(detail: ProjectDetail): String =
@@ -154,7 +155,7 @@ class ExportManager(context: Context) {
         scale: Float = 1.45f,
     ): Bitmap? = withContext(Dispatchers.Default) {
         try {
-            val pages = ExportPaging.paginate(detail.exportScenes().map { it.shots.size })
+            val pages = ExportPaging.paginate(detail.exportScenes(options.order).map { it.shots.size })
             if (pages.isEmpty()) return@withContext null
             val safeIndex = pageIndex.coerceIn(0, pages.lastIndex)
             PdfStoryboardRenderer(

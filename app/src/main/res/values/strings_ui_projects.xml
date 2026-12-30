@@ -192,4 +192,20 @@
     <string name="ui_projects_project_rename_failed">重命名失败，请重试</string>
     <string name="ui_projects_project_duplicate_failed">复制项目失败，请重试</string>
     <string name="ui_projects_project_delete_failed">删除项目失败，请重试</string>
+    <!-- 详情 · 分镜排序（按场次 / 剪辑顺序） -->
+    <string name="ui_projects_order_scene">按场次</string>
+    <string name="ui_projects_order_timeline">剪辑顺序</string>
+    <string name="ui_projects_order_scene_meta">%1$d 场 · %2$d 镜</string>
+    <string name="ui_projects_order_timeline_meta">%1$d 镜成片序</string>
+    <string name="ui_projects_order_scene_hint">按拍摄场次分组，适合现场执行与排期。</string>
+    <string name="ui_projects_order_timeline_hint">按成片先后排列，可跨场次混排；长按卡片拖到目标位置即可调序。</string>
+    <string name="ui_projects_timeline_flow_label">FINAL CUT · 成片剪辑顺序</string>
+    <string name="ui_projects_timeline_badge">剪辑 %1$02d</string>
+    <string name="ui_projects_timeline_add">添加镜头（选择所属场次）</string>
+    <string name="ui_projects_timeline_empty_title">还没有镜头</string>
+    <string name="ui_projects_timeline_empty_desc">剪辑顺序里还没有可排列的镜头，切回按场次先创建镜头吧。</string>
+    <string name="ui_projects_timeline_empty_action">切回按场次</string>
+    <string name="ui_projects_scene_label_card">场 %1$s · %2$s</string>
+    <string name="ui_projects_scene_picker_title">镜头属于哪个场次？</string>
+    <string name="ui_projects_scene_picker_new">新建场次</string>
 </resources>

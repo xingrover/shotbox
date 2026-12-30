@@ -19,7 +19,7 @@ internal class PlainTextExporter(
     private val labels = ExportLabels(context)
 
     fun build(detail: ProjectDetail, exportedAt: Long = System.currentTimeMillis()): String {
-        val scenes = detail.exportScenes()
+        val scenes = detail.exportScenes(options.order)
         val builder = StringBuilder()
 
         builder.append(

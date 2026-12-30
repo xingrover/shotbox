@@ -26,6 +26,43 @@ interface ShotDao {
     )
     fun observeShotsForProject(projectId: Long): Flow<List<Shot>>
 
+    /**
+     * Project-level shots in edit / final-cut order ("剪辑顺序"). Ties are
+     * broken by id so equal editOrder values (e.g. freshly migrated rows) keep
+     * their creation order.
+     */
+    @Query(
+        """
+        SELECT shots.* FROM shots
+        INNER JOIN scenes ON shots.sceneId = scenes.id
+        WHERE scenes.projectId = :projectId
+        ORDER BY shots.editOrder ASC, shots.id ASC
+        """,
+    )
+    fun observeShotsForProjectByEditOrder(projectId: Long): Flow<List<Shot>>
+
+    @Query(
+        """
+        SELECT shots.* FROM shots
+        INNER JOIN scenes ON shots.sceneId = scenes.id
+        WHERE scenes.projectId = :projectId
+        ORDER BY shots.editOrder ASC, shots.id ASC
+        """,
+    )
+    suspend fun getShotsForProjectByEditOrder(projectId: Long): List<Shot>
+
+    @Query(
+        """
+        SELECT COALESCE(MAX(shots.editOrder), -1) FROM shots
+        INNER JOIN scenes ON shots.sceneId = scenes.id
+        WHERE scenes.projectId = :projectId
+        """,
+    )
+    suspend fun maxEditOrder(projectId: Long): Int
+
+    @Query("UPDATE shots SET editOrder = :editOrder, updatedAt = :updatedAt WHERE id = :shotId")
+    suspend fun updateEditOrder(shotId: Long, editOrder: Int, updatedAt: Long)
+
     @Query("SELECT * FROM shots WHERE id = :shotId")
     fun observeShot(shotId: Long): Flow<Shot?>
 

@@ -15,7 +15,7 @@ import com.shotbox.app.data.local.entity.Shot
 
 @Database(
     entities = [Project::class, Scene::class, Shot::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class ShotBoxDatabase : RoomDatabase() {
@@ -37,6 +37,46 @@ abstract class ShotBoxDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v1.5: shots gained a project-wide edit order ("剪辑顺序") that is
+         * independent from their scene. Existing rows are backfilled so the
+         * timeline starts out identical to the scene/shot order.
+         */
+        val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE shots ADD COLUMN editOrder INTEGER NOT NULL DEFAULT 0",
+                )
+                backfillEditOrder(db)
+            }
+        }
+
+        /**
+         * Walks shots in their legacy scene/shot order and assigns a running
+         * editOrder. Uses a plain cursor loop (no window functions) so it also
+         * works on the SQLite shipped with API 26/27.
+         */
+        internal fun backfillEditOrder(db: SupportSQLiteDatabase) {
+            val ids = ArrayList<Long>()
+            db.query(
+                """
+                SELECT shots.id FROM shots
+                INNER JOIN scenes ON shots.sceneId = scenes.id
+                ORDER BY scenes.orderIndex ASC, shots.orderIndex ASC, shots.id ASC
+                """.trimIndent(),
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    ids += cursor.getLong(0)
+                }
+            }
+            ids.forEachIndexed { index, shotId ->
+                db.execSQL(
+                    "UPDATE shots SET editOrder = ? WHERE id = ?",
+                    arrayOf<Any>(index, shotId),
+                )
+            }
+        }
+
         @Volatile
         private var instance: ShotBoxDatabase? = null
 
@@ -46,7 +86,7 @@ abstract class ShotBoxDatabase : RoomDatabase() {
                     context.applicationContext,
                     ShotBoxDatabase::class.java,
                     DATABASE_NAME,
-                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
             }
     }
 }

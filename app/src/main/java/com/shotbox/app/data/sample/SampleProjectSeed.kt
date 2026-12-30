@@ -67,6 +67,7 @@ internal object SampleProjectSeed {
             ),
         )
 
+        var editOrder = 0
         scenes.forEachIndexed { sceneIndex, seedScene ->
             val sceneId = sceneDao.insert(
                 Scene(
@@ -80,10 +81,13 @@ internal object SampleProjectSeed {
                 ),
             )
             seedScene.shots.forEachIndexed { shotIndex, seedShot ->
+                val timelineIndex = editOrder
+                editOrder += 1
                 shotDao.insert(
                     Shot(
                         sceneId = sceneId,
                         orderIndex = shotIndex,
+                        editOrder = timelineIndex,
                         shotNumber = seedShot.number,
                         shotSize = seedShot.size.name,
                         cameraMove = seedShot.move.name,

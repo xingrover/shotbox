@@ -2,8 +2,8 @@
 
 安卓离线分镜辅助工具：用中文剧组术语，把「场次—镜头—拍摄清单—分镜表 PDF」一条流程走完，不需要联网。
 
-> 当前版本 **v1.4.0**（versionCode 5，2026-12-30，debug 签名）。
-> 本版为 **「暗房 2.0」界面美术刷新**：全新五阶暖炭灰表面体系、更亮的琥珀主色、卡片渐变材质与阴影、等宽数字排版、渐变进度与按钮、场记板空状态。功能与 v1.3.0 完全一致，数据与备份格式不变。
+> 当前版本 **v1.5.0**（versionCode 6，2026-12-30，debug 签名）。
+> 本版为 **「剪辑顺序」**：项目详情新增「按场次 / 剪辑顺序」双视图，可跨场次拖拽排出成片先后；故事板连看、现场模式与 PDF / 长图 / 文本导出都支持按剪辑顺序输出；Room 升级到 v3（自动回填，旧项目无痛升级）；另补项目列表错峰入场、排序位移动画与视图交叉淡入等小动效。
 
 ![项目列表](docs/screenshots/actual/01-projects.png)
 
@@ -57,7 +57,7 @@
 
 - JDK 17
 - Android SDK Platform 34、Build-Tools 34.0.0（Android Studio 或命令行 SDK 均可）
-- 仓库的 Gradle Wrapper 默认使用腾讯云 Gradle 镜像（国内实测约 10MB/s，阿里云 macports 镜像仅约 20KB/s）；如在海外网络下，可将 `gradle/wrapper/gradle-wrapper.properties` 中的 `distributionUrl` 替换为 `https://services.gradle.org/distributions/gradle-8.7-bin.zip`
+- 仓库的 Gradle Wrapper 默认使用阿里云镜像；如在海外网络下下载缓慢，可将 `gradle/wrapper/gradle-wrapper.properties` 中的 `distributionUrl` 替换为 `https://services.gradle.org/distributions/gradle-8.7-bin.zip`
 
 ### 构建
 
@@ -119,6 +119,16 @@ storyboard-app/
 
 ## 版本记录
 
+### v1.5.0 — 「剪辑顺序」与微动效
+
+- **按场次 / 剪辑顺序双视图**：项目详情新增切换开关。「按场次」保持原有分组；「剪辑顺序」把所有场次的镜头摊平成成片时间线，卡片显示「剪辑 01」序号与「场 1 · 客厅」场次标签，支持跨场次长按拖拽调序（沿用原有拖拽手势与触感反馈）；剪辑顺序下可「添加镜头（选择所属场次）」，新镜头追加到时间线末尾。
+- **故事板连看 / 现场模式按剪辑顺序播放**：`buildStoryFrames` 改为按 `editOrder` 摊平，阶段标记按连续场次段计算；场次筛选保持可用。
+- **导出支持剪辑顺序**：导出页选项顶部新增「排列顺序：按场次 / 按剪辑顺序」；PDF、长图、纯文本按所选顺序输出，剪辑中切回同一场次会重复输出该场次标题行；分页、页数、预览随顺序刷新。
+- **Room v2→v3 迁移**：`shots` 新增 `editOrder INTEGER NOT NULL DEFAULT 0`，迁移按旧「场次顺序 → 镜内顺序」回填；镜内 `orderIndex` 保留，剪辑顺序与场次顺序互相独立。
+- **备份兼容**：`manifest.json` 镜头记录新增 `editOrder`；旧备份缺该字段时按场次顺序回填，不影响导入。
+- **微动效**：项目列表首次进入错峰淡入上移；排序切换分段按钮颜色过渡 + 提示语滑动 + 两种视图 220ms 交叉淡入并各自保留滚动位置；镜头列表排序使用位置动画。
+- `versionCode 6` / `versionName 1.5.0`；新增 `ProjectOrderingTest`、`StoryFrameOrderTest` 与跨场次 `editOrder` 数据库用例。
+
 ### v1.4.0 — 「暗房 2.0」界面美术刷新
 
 - **表面体系**：从两级灰升级为五阶暖炭灰（`surfaceContainerLowest … Highest`），底部弹层、菜单、对话框各自获得正确的抬升层级；`surfaceTint` 关闭，避免 M3 默认的紫色叠色。
@@ -157,7 +167,7 @@ storyboard-app/
 ## 已知限制
 
 - **debug 签名**，仅用于试用与内部验收，不可上架。
-- **Room v1→v2 迁移未真机升级验证**：迁移是纯增量 `ALTER TABLE ADD COLUMN coverImageUri TEXT`，单测覆盖字段读写与旧数据回退，但尚未在真机上从 v1.2 覆盖升级实测；建议先小范围试用再批量部署。
+- **Room 迁移未真机升级验证**：v1→v2（`coverImageUri`）与 v2→v3（`shots.editOrder` 回填）均为增量迁移并有单测 / Robolectric 覆盖，但尚未在真机上从旧版覆盖升级实测；建议先小范围试用再批量部署。
 - **封面图为 16:9 CenterCrop**：不支持单独裁剪、缩放或焦点选择，竖图会裁掉上下部分；封面图存于应用私有目录，仅随整库备份导出。
 - **未在真机跑过完整流程**：构建机无模拟器 / KVM，仅有 Robolectric 冒烟测试与单元测试覆盖。图片导入已针对 Android 16 / HEIC / 大图做兼容，故事板、现场、手绘、备份、封面也均为 Robolectric 验证，仍需在设备上复测；失败时用 `adb logcat -s ShotBoxImage` 抓取原因。
 - PDF 导出与系统分享使用标准 Android API，但尚未完成真机验收。
@@ -174,7 +184,8 @@ storyboard-app/
 | [docs/DESIGN.md](docs/DESIGN.md) | 信息架构、页面与视觉规范 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 分层、数据模型、关键技术决策 |
 | [docs/SAMPLE_PROJECT.md](docs/SAMPLE_PROJECT.md) | 示例项目「30 秒城市短片」逐镜说明 |
-| [docs/RELEASE_NOTES_v1.4.0.md](docs/RELEASE_NOTES_v1.4.0.md) | v1.4.0 发布说明（可直接用于 GitHub Release） |
+| [docs/RELEASE_NOTES_v1.5.0.md](docs/RELEASE_NOTES_v1.5.0.md) | v1.5.0 发布说明（可直接用于 GitHub Release） |
+| [docs/RELEASE_NOTES_v1.4.0.md](docs/RELEASE_NOTES_v1.4.0.md) | v1.4.0 发布说明 |
 | [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md) | v1.3.0 发布说明 |
 | [docs/RELEASING.md](docs/RELEASING.md) | 推送到 GitHub、上传 Release 与发布检查清单 |
 | [docs/screenshots/actual/](docs/screenshots/actual/) | 当前实现截图：项目 / 详情（含封面） / 故事板 / 手绘 / 备份（现场模式受 Robolectric 限制未渲染） |
@@ -186,10 +197,10 @@ storyboard-app/
 
 - GitHub 仓库：[xingrover/shotbox](https://github.com/xingrover/shotbox)
 - Releases：[github.com/xingrover/shotbox/releases](https://github.com/xingrover/shotbox/releases)
-- 版本标签：`v1.4.0`
-- APK：`ShotBox-v1.4.0-debug.apk`（debug 签名，Android 8.0+）
-- 源码包：`ShotBox-src-v1.4.0.zip`
-- 发布说明：[docs/RELEASE_NOTES_v1.4.0.md](docs/RELEASE_NOTES_v1.4.0.md)
+- 版本标签：`v1.5.0`
+- APK：`ShotBox-v1.5.0-debug.apk`（debug 签名，Android 8.0+）
+- 源码包：`ShotBox-src-v1.5.0.zip`
+- 发布说明：[docs/RELEASE_NOTES_v1.5.0.md](docs/RELEASE_NOTES_v1.5.0.md)
 - 推送 `v*` 标签后由 GitHub Actions 自动创建 / 更新 Release，附件来自 `release-assets` 分支。
 
 ## 隐私

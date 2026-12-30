@@ -7,6 +7,7 @@ import com.shotbox.app.R
 import com.shotbox.app.data.local.entity.Scene
 import com.shotbox.app.data.local.relation.ProjectDetail
 import com.shotbox.app.data.local.relation.SceneWithShots
+import com.shotbox.app.data.local.relation.timelineShots
 import com.shotbox.app.data.repository.StoryboardRepository
 import com.shotbox.app.domain.model.AspectRatio
 import kotlinx.coroutines.CancellationException
@@ -225,6 +226,31 @@ class ProjectDetailViewModel(
                         repository.saveShot(shot.copy(orderIndex = index))
                     }
                 }
+                emitMessage(R.string.ui_projects_shot_moved)
+            } catch (error: Exception) {
+                handleFailure(error, R.string.ui_projects_shot_move_failed)
+            }
+        }
+    }
+
+    /**
+     * Moves a shot to [targetIndex] in the project-wide edit order
+     * ("剪辑顺序"). Shots may come from different scenes, so the whole
+     * timeline is renumbered 0..n-1 in one repository call.
+     */
+    fun moveTimelineShot(shotId: Long, targetIndex: Int) {
+        val current = uiState.value as? ProjectDetailUiState.Success ?: return
+        val orderedIds = current.detail.timelineShots().map { it.id }.toMutableList()
+        val fromIndex = orderedIds.indexOf(shotId)
+        if (fromIndex < 0) return
+        val toIndex = targetIndex.coerceIn(0, orderedIds.lastIndex)
+        if (fromIndex == toIndex) return
+
+        orderedIds.removeAt(fromIndex)
+        orderedIds.add(toIndex, shotId)
+        viewModelScope.launch {
+            try {
+                repository.reorderShotsByEditOrder(projectId, orderedIds)
                 emitMessage(R.string.ui_projects_shot_moved)
             } catch (error: Exception) {
                 handleFailure(error, R.string.ui_projects_shot_move_failed)

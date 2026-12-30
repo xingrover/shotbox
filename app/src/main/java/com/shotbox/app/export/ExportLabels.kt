@@ -6,16 +6,23 @@ import com.shotbox.app.data.local.entity.Scene
 import com.shotbox.app.data.local.entity.Shot
 import com.shotbox.app.data.local.relation.ProjectDetail
 import com.shotbox.app.data.local.relation.SceneWithShots
+import com.shotbox.app.data.local.relation.orderedShotGroups
 import com.shotbox.app.data.local.relation.shotCount
 import com.shotbox.app.data.local.relation.totalDurationSec
 import com.shotbox.app.domain.model.AspectRatio
 import com.shotbox.app.domain.model.CameraMove
+import com.shotbox.app.domain.model.ShotOrder
 import com.shotbox.app.domain.model.ShotSize
 import com.shotbox.app.domain.model.label
 
-/** Scenes that actually carry shots. Empty scenes are hidden from every export. */
-internal fun ProjectDetail.exportScenes(): List<SceneWithShots> =
-    scenes.filter { it.shots.isNotEmpty() }
+/**
+ * Scenes that actually carry shots, in the requested order. Empty scenes are
+ * hidden from every export. In [ShotOrder.TIMELINE] a scene can appear more
+ * than once (once per contiguous run of its shots in the edit).
+ */
+internal fun ProjectDetail.exportScenes(
+    order: ShotOrder = ShotOrder.SCENE,
+): List<SceneWithShots> = orderedShotGroups(order)
 
 /** Translates the persisted enum names into the user facing Chinese labels. */
 internal class ExportLabels(private val context: Context) {

@@ -94,4 +94,9 @@
     <string name="export_file_suffix_pdf">分镜表</string>
     <string name="export_file_suffix_image">分镜长图</string>
     <string name="export_share_chooser">分享分镜表</string>
+    <!-- Order: scene vs final-cut timeline -->
+    <string name="export_option_order">排列顺序</string>
+    <string name="export_option_order_desc">按场次适合现场执行；按剪辑顺序适合交给后期与写脚本</string>
+    <string name="export_option_order_scene">按场次</string>
+    <string name="export_option_order_timeline">按剪辑顺序</string>
 </resources>

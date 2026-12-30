@@ -98,6 +98,7 @@ class BackupManager(
                     val imageEntry = imageEntryFor(shot.imageUri)
                     ManifestShot(
                         orderIndex = shot.orderIndex,
+                        editOrder = shot.editOrder,
                         shotNumber = shot.shotNumber,
                         shotSize = shot.shotSize,
                         cameraMove = shot.cameraMove,
@@ -288,6 +289,9 @@ class BackupManager(
             )
             projectCount++
 
+            // Pre-v1.5 backups carry no editOrder: fall back to the order the
+            // shots are listed in (scene order), one running index per project.
+            var fallbackEditOrder = 0
             project.scenes.forEach { scene ->
                 val sceneId = sceneDao.insert(
                     Scene(
@@ -304,11 +308,19 @@ class BackupManager(
 
                 scene.shots.forEach { shot ->
                     val restoredImageUri = restoreImage(shot.imageUri)
+                    val restoredEditOrder = if (shot.editOrder >= 0) {
+                        shot.editOrder
+                    } else {
+                        val next = fallbackEditOrder
+                        fallbackEditOrder += 1
+                        next
+                    }
 
                     shotDao.insert(
                         Shot(
                             sceneId = sceneId,
                             orderIndex = shot.orderIndex,
+                            editOrder = restoredEditOrder,
                             shotNumber = shot.shotNumber,
                             shotSize = ShotSize.fromStorage(shot.shotSize).name,
                             cameraMove = CameraMove.fromStorage(shot.cameraMove).name,

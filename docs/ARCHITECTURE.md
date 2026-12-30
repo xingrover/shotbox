@@ -34,7 +34,7 @@ export GRADLE_USER_HOME="$HOME/.gradle"
 ```
 
 - `local.properties` 仅本机使用，已加入 `.gitignore`。
-- Wrapper 的 `distributionUrl` 指向腾讯云 Gradle 镜像；CI 会改回官方源。
+- Wrapper 的 `distributionUrl` 指向阿里云 Gradle 镜像；CI 可改回官方源。
 - Maven 仓库顺序：google() → mavenCentral() → 阿里云镜像 fallback。
 - 构建产物固定为 `app/build/outputs/apk/debug/app-debug.apk`。
 

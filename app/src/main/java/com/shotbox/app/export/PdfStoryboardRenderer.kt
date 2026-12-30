@@ -45,7 +45,7 @@ internal class PdfStoryboardRenderer(
         pageIndex: Int,
     ) {
         val rows = pages[pageIndex]
-        val scenes = detail.exportScenes()
+        val scenes = detail.exportScenes(options.order)
 
         canvas.drawColor(PdfPalette.PAPER)
         drawHeader(canvas, detail, pageIndex + 1, pages.size)

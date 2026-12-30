@@ -20,7 +20,14 @@ import androidx.room.PrimaryKey
 data class Shot(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,
     val sceneId: Long,
+    /** Position of the shot inside its scene ("按场次" view). */
     val orderIndex: Int,
+    /**
+     * Project-wide position in the edit / final-cut timeline ("剪辑顺序" view).
+     * Independent from [orderIndex], so shots from different scenes can be
+     * interleaved without moving them between scenes.
+     */
+    val editOrder: Int = 0,
     val shotNumber: String,
     val shotSize: String,
     val cameraMove: String,

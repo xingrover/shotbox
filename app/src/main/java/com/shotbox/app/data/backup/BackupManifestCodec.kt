@@ -36,6 +36,8 @@ internal data class ManifestScene(
 
 internal data class ManifestShot(
     val orderIndex: Int,
+    /** Project-wide edit order, or -1 when the backup predates v1.5. */
+    val editOrder: Int = -1,
     val shotNumber: String,
     val shotSize: String,
     val cameraMove: String,
@@ -99,6 +101,7 @@ internal object BackupManifestCodec {
                 scene.shots.forEach { shot ->
                     val shotJson = JSONObject()
                     shotJson.put("orderIndex", shot.orderIndex)
+                    shotJson.put("editOrder", shot.editOrder)
                     shotJson.put("shotNumber", shot.shotNumber)
                     shotJson.put("shotSize", shot.shotSize)
                     shotJson.put("cameraMove", shot.cameraMove)
@@ -215,6 +218,8 @@ internal object BackupManifestCodec {
                         )
                     shots += ManifestShot(
                         orderIndex = shotJson.optInt("orderIndex", shotIndex),
+                        // Optional: pre-v1.5 backups have no editOrder field.
+                        editOrder = shotJson.optInt("editOrder", -1),
                         shotNumber = shotJson.stringOrEmpty("shotNumber"),
                         shotSize = shotJson.stringOrEmpty("shotSize"),
                         cameraMove = shotJson.stringOrEmpty("cameraMove"),

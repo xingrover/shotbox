@@ -31,7 +31,7 @@ jobs:
           packages: "platforms;android-34 build-tools;34.0.0 platform-tools"
 
       - name: Use official Gradle distribution on CI
-        run: sed -i 's#mirrors.cloud.tencent.com/gradle/#services.gradle.org/distributions/#' gradle/wrapper/gradle-wrapper.properties
+        run: sed -i 's#mirrors.aliyun.com/macports/distfiles/gradle/#services.gradle.org/distributions/#' gradle/wrapper/gradle-wrapper.properties
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4

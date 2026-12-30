@@ -78,9 +78,11 @@ import com.shotbox.app.export.ExportFormats
 import com.shotbox.app.export.ExportManager
 import com.shotbox.app.export.ExportOptions
 import com.shotbox.app.export.PdfStoryboardRenderer
+import com.shotbox.app.domain.model.ShotOrder
 import com.shotbox.app.ui.common.rememberShotBoxViewModelFactory
 import com.shotbox.app.ui.components.EmptyState
 import com.shotbox.app.ui.components.LoadingScreen
+import com.shotbox.app.ui.components.projects.SelectableChip
 import com.shotbox.app.ui.screens.projectdetail.ProjectDetailUiState
 import com.shotbox.app.ui.screens.projectdetail.ProjectDetailViewModel
 import com.shotbox.app.ui.theme.ShotBoxDimens
@@ -115,7 +117,7 @@ fun ExportScreen(projectId: Long, onBack: () -> Unit) {
 
     val detail = (state as? ProjectDetailUiState.Success)?.detail
     val shotCount = detail?.shotCount ?: 0
-    val pages = remember(detail) { detail?.let { manager.pageCount(it) } ?: 0 }
+    val pages = remember(detail, options.order) { detail?.let { manager.pageCount(it, options.order) } ?: 0 }
     val textPreview = remember(detail, options) {
         detail?.let { manager.exportPlainText(it, options) }.orEmpty()
     }
@@ -159,7 +161,7 @@ fun ExportScreen(projectId: Long, onBack: () -> Unit) {
                         ExportFormat.PDF -> {
                             val file = manager.exportPdf(currentDetail, options)
                             val elapsed = (System.nanoTime() - startedAt) / 1_000_000
-                            val pageTotal = manager.pageCount(currentDetail)
+                            val pageTotal = manager.pageCount(currentDetail, options.order)
                             resultName = file.name
                             resultMeta = context.getString(
                                 R.string.export_meta_pdf,
@@ -804,6 +806,11 @@ private fun OptionsCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Column {
+            OrderOptionRow(
+                order = options.order,
+                onOrderChange = { onOrderChange -> onOptionsChange(options.copy(order = onOrderChange)) },
+            )
+            OptionDivider()
             OptionRow(
                 iconRes = R.drawable.ui_export_image,
                 title = stringResource(R.string.export_option_images),
@@ -826,6 +833,48 @@ private fun OptionsCard(
                 description = stringResource(R.string.export_option_notes_desc),
                 checked = options.includeNotes,
                 onCheckedChange = { onOptionsChange(options.copy(includeNotes = it)) },
+            )
+        }
+    }
+}
+
+/** Scene-grouped (shooting) vs final-cut order picker shown at the top of the options card. */
+@Composable
+private fun OrderOptionRow(
+    order: ShotOrder,
+    onOrderChange: (ShotOrder) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.export_option_order),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = stringResource(R.string.export_option_order_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SelectableChip(
+                text = stringResource(R.string.export_option_order_scene),
+                selected = order == ShotOrder.SCENE,
+                onClick = { onOrderChange(ShotOrder.SCENE) },
+                modifier = Modifier.weight(1f),
+            )
+            SelectableChip(
+                text = stringResource(R.string.export_option_order_timeline),
+                selected = order == ShotOrder.TIMELINE,
+                onClick = { onOrderChange(ShotOrder.TIMELINE) },
+                modifier = Modifier.weight(1f),
             )
         }
     }

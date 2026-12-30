@@ -1,5 +1,9 @@
 package com.shotbox.app.ui.screens.projects
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -348,16 +352,30 @@ private fun ProjectsList(
                     items = projects,
                     key = { _, summary -> "project_${summary.project.id}" },
                 ) { index, summary ->
-                    ProjectCard(
-                        summary = summary,
-                        index = index,
-                        coverTitle = coverTitles[index % coverTitles.size],
-                        onOpen = { onOpenProject(summary.project.id) },
-                        onRename = { onRenameProject(summary) },
-                        onDuplicate = { onDuplicateProject(summary) },
-                        onDelete = { onDeleteProject(summary) },
-                        onChangeCover = { onChangeCover(summary) },
-                    )
+                    // Staggered first appearance: each card fades and rises a
+                    // little, top cards first. Once shown it stays shown while
+                    // scrolling, so the list never feels busy.
+                    var appeared by rememberSaveable(summary.project.id) { mutableStateOf(false) }
+                    LaunchedEffect(summary.project.id) { appeared = true }
+                    val stagger = index.coerceAtMost(6) * 45
+                    AnimatedVisibility(
+                        visible = appeared,
+                        enter = fadeIn(tween(durationMillis = 280, delayMillis = stagger)) +
+                            slideInVertically(tween(durationMillis = 280, delayMillis = stagger)) {
+                                it / 5
+                            },
+                    ) {
+                        ProjectCard(
+                            summary = summary,
+                            index = index,
+                            coverTitle = coverTitles[index % coverTitles.size],
+                            onOpen = { onOpenProject(summary.project.id) },
+                            onRename = { onRenameProject(summary) },
+                            onDuplicate = { onDuplicateProject(summary) },
+                            onDelete = { onDeleteProject(summary) },
+                            onChangeCover = { onChangeCover(summary) },
+                        )
+                    }
                 }
             }
         }
