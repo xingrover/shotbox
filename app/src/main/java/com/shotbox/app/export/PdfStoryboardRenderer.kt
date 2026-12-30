@@ -31,7 +31,7 @@ internal class PdfStoryboardRenderer(
     private val context: Context,
     private val options: ExportOptions,
     private val exportedAt: Long,
-    private val imageLoader: ExportImageLoader,
+    private val imageLoader: ExportBitmapSource,
 ) {
     private val labels = ExportLabels(context)
     private val exportedDate = ExportFormats.dateStamp(exportedAt)
@@ -439,7 +439,7 @@ internal class PdfStoryboardRenderer(
         } else {
             canvas.drawRect(left, top, left + width, top + height, fill(PdfPalette.DARK_FRAME))
             val number = shot.shotNumber.ifBlank { "?" }
-            val numberPaint = textPaint(18f, PdfPalette.FRAME_TEXT, bold = true)
+            val numberPaint = textPaint(18f, PdfPalette.AMBER, bold = true)
             canvas.drawText(
                 number,
                 left + width / 2f - numberPaint.measureText(number) / 2f,
@@ -530,19 +530,19 @@ internal class PdfStoryboardRenderer(
     }
 
     private object PdfPalette {
-        const val PAPER = 0xFFF6F1E6.toInt()
-        const val CARD = 0xFFFFFCF5.toInt()
-        const val INK = 0xFF1E1C18.toInt()
-        const val INK_SOFT = 0xFF4A463D.toInt()
-        const val MUTED = 0xFF7B7466.toInt()
-        const val LINE = 0xFFDCD2BE.toInt()
-        const val SCENE_BG = 0xFFEFE3CC.toInt()
-        const val AMBER = 0xFFE0A64A.toInt()
-        const val AMBER_INK = 0xFF96651C.toInt()
-        const val BADGE_TEXT = 0xFF2A1E07.toInt()
-        const val DARK_FRAME = 0xFF27231C.toInt()
-        const val FRAME_TEXT = 0xFFE9DCC0.toInt()
-        const val FRAME_MUTED = 0xFFAFA38C.toInt()
+        const val PAPER = 0xFFF4F3F0.toInt()
+        const val CARD = 0xFFFFFFFF.toInt()
+        const val INK = 0xFF161513.toInt()
+        const val INK_SOFT = 0xFF3D3B36.toInt()
+        const val MUTED = 0xFF76736D.toInt()
+        const val LINE = 0xFFE2DFD9.toInt()
+        const val SCENE_BG = 0xFFFCE6DE.toInt()
+        const val AMBER = 0xFFF05523.toInt()
+        const val AMBER_INK = 0xFFC43B12.toInt()
+        const val BADGE_TEXT = 0xFFFFFFFF.toInt()
+        const val DARK_FRAME = 0xFFF1EFEA.toInt()
+        const val FRAME_TEXT = 0xFFF7F5F2.toInt()
+        const val FRAME_MUTED = 0xFF76736D.toInt()
     }
 
     companion object {

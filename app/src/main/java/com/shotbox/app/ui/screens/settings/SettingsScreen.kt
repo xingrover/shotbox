@@ -383,7 +383,7 @@ fun SettingsScreen(onBack: (() -> Unit)?) {
                                 icon = Icons.Filled.Settings,
                                 trailing = {
                                     SettingsValueText(
-                                        stringResource(R.string.ui_shots_settings_fixed),
+                                        stringResource(R.string.ui_shots_settings_theme_value),
                                     )
                                 },
                             )

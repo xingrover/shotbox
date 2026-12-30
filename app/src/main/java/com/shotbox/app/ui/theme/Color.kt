@@ -3,47 +3,45 @@ package com.shotbox.app.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * v1.4 "暗房 2.0" palette.
+ * v1.6 "日光画室" palette.
  *
- * The brand stays a warm dark-room charcoal lit by one tungsten lamp, but the
- * ramp is now a five-step neutral-warm scale so cards, sheets and menus each
- * get their own lift instead of sharing two greys. Amber is a touch brighter
- * for OLED contrast; teal and coral are the only two accents and are reserved
- * for "secondary" and "needs attention" respectively.
+ * A warm paper canvas, crisp white cards and ink-black type, lit by a single
+ * vermilion brand accent. Covers and film frames stay colourful/photographic;
+ * the chrome around them is calm so storyboards read like printed sheets.
  */
 
-// --- Surfaces (warm charcoal ramp) ------------------------------------------
-val ShotBoxBg = Color(0xFF0A0A0D)
-val ShotBoxSurface = Color(0xFF15151A)
-val ShotBoxSurfaceVariant = Color(0xFF1E1E25)
-val ShotBoxSurfaceElevated = Color(0xFF26262E)
+// --- Surfaces (warm paper ramp) ---------------------------------------------
+val ShotBoxBg = Color(0xFFF3F2EF)
+val ShotBoxSurface = Color(0xFFFFFFFF)
+val ShotBoxSurfaceVariant = Color(0xFFEFEDE8)
+val ShotBoxSurfaceElevated = Color(0xFFFFFFFF)
 
 // --- Lines -------------------------------------------------------------------
-val ShotBoxOutline = Color(0xFF2E323C)
-val ShotBoxOutlineVariant = Color(0xFF23232B)
+val ShotBoxOutline = Color(0xFFE4E1DB)
+val ShotBoxOutlineVariant = Color(0xFFECE9E3)
 
 // --- Brand -------------------------------------------------------------------
-val ShotBoxPrimary = Color(0xFFF7B84B)
-val ShotBoxOnPrimary = Color(0xFF1A1200)
-val ShotBoxPrimarySoft = Color(0xFFFFD38A)
-val ShotBoxPrimaryContainer = Color(0xFF3A2A12)
-val ShotBoxOnPrimaryContainer = Color(0xFFFFD9A0)
-val ShotBoxAmberDeep = Color(0xFFE08A2E)
+val ShotBoxPrimary = Color(0xFFF05523)
+val ShotBoxOnPrimary = Color(0xFFFFFFFF)
+val ShotBoxPrimarySoft = Color(0xFFFF8B5E)
+val ShotBoxPrimaryContainer = Color(0xFFFCE6DE)
+val ShotBoxOnPrimaryContainer = Color(0xFF8C2A0B)
+val ShotBoxAmberDeep = Color(0xFFD9441A)
 
 // --- Accents -----------------------------------------------------------------
-val ShotBoxSecondary = Color(0xFF5FCFC4)
-val ShotBoxSecondaryContainer = Color(0xFF15332F)
-val ShotBoxOnSecondaryContainer = Color(0xFFA9EDE6)
-val ShotBoxTertiary = Color(0xFFE8907C)
-val ShotBoxTertiaryContainer = Color(0xFF3A221C)
+val ShotBoxSecondary = Color(0xFF3D5FD9)
+val ShotBoxSecondaryContainer = Color(0xFFE7ECFC)
+val ShotBoxOnSecondaryContainer = Color(0xFF1C3690)
+val ShotBoxTertiary = Color(0xFF1F9D6B)
+val ShotBoxTertiaryContainer = Color(0xFFDFF3E8)
 
 // --- Text --------------------------------------------------------------------
-val ShotBoxOnSurface = Color(0xFFF2F0EC)
-val ShotBoxOnSurfaceVariant = Color(0xFFA3A3AE)
-val ShotBoxOnSurfaceDisabled = Color(0xFF66666F)
+val ShotBoxOnSurface = Color(0xFF161513)
+val ShotBoxOnSurfaceVariant = Color(0xFF76736D)
+val ShotBoxOnSurfaceDisabled = Color(0xFFB9B5AE)
 
 // --- Status ------------------------------------------------------------------
-val ShotBoxError = Color(0xFFFF6B6B)
-val ShotBoxDone = Color(0xFF6FBF8A)
-val ShotBoxReshoot = Color(0xFFF09A7B)
+val ShotBoxError = Color(0xFFE5484D)
+val ShotBoxDone = Color(0xFF24935F)
+val ShotBoxReshoot = Color(0xFFD97A2B)
 val ShotBoxScrim = Color(0xFF000000)

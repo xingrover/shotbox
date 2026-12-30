@@ -1,11 +1,18 @@
 package com.shotbox.app.ui.components.projects
 
+import android.content.ActivityNotFoundException
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -28,10 +35,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -51,6 +60,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -61,6 +71,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shotbox.app.R
+import com.shotbox.app.ShotBoxApplication
+import com.shotbox.app.data.image.ImageImportResult
 import com.shotbox.app.data.local.entity.Scene
 import com.shotbox.app.domain.model.AspectRatio
 import com.shotbox.app.ui.theme.ShotBoxDimens
@@ -253,13 +265,20 @@ fun ConfirmDialog(
 @Composable
 fun NewProjectSheet(
     onDismiss: () -> Unit,
-    onCreate: (name: String, aspectRatio: AspectRatio, coverColor: Int) -> Unit,
+    onCreate: (name: String, aspectRatio: AspectRatio, coverColor: Int, coverImageUri: String?) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val repository = remember(context) {
+        (context.applicationContext as? ShotBoxApplication)?.repository
+    }
     var name by rememberSaveable { mutableStateOf("") }
     var ratioName by rememberSaveable { mutableStateOf(AspectRatio.R16_9.name) }
     var coverColor by rememberSaveable { mutableStateOf(ProjectCoverPalette[3].color) }
+    var coverImageUri by remember { mutableStateOf<String?>(null) }
+    var importing by remember { mutableStateOf(false) }
+    var importErrorRes by remember { mutableStateOf<Int?>(null) }
     var showError by rememberSaveable { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val ratio = AspectRatio.fromStorage(ratioName)
@@ -270,6 +289,71 @@ fun NewProjectSheet(
         R.string.ui_projects_cover_preview_description,
         previewName,
     )
+
+    fun handlePickedImage(uri: Uri?) {
+        if (uri == null || importing) return
+        val repo = repository ?: run {
+            importErrorRes = R.string.ui_projects_cover_import_failed
+            return
+        }
+        importErrorRes = null
+        importing = true
+        scope.launch {
+            try {
+                val result = try {
+                    repo.importImage(uri)
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (error: Throwable) {
+                    android.util.Log.e("NewProjectSheet", "Cover image import failed", error)
+                    ImageImportResult.Unknown
+                }
+                when (result) {
+                    is ImageImportResult.Success -> coverImageUri = result.uri
+                    ImageImportResult.PermissionDenied ->
+                        importErrorRes = R.string.ui_projects_cover_import_permission
+                    ImageImportResult.UnsupportedFormat ->
+                        importErrorRes = R.string.ui_projects_cover_import_unsupported
+                    ImageImportResult.TooLarge ->
+                        importErrorRes = R.string.ui_projects_cover_import_too_large
+                    ImageImportResult.StorageFailure ->
+                        importErrorRes = R.string.ui_projects_cover_import_storage
+                    ImageImportResult.EmptyInput ->
+                        importErrorRes = R.string.ui_projects_cover_import_empty
+                    ImageImportResult.Timeout ->
+                        importErrorRes = R.string.ui_projects_cover_import_timeout
+                    ImageImportResult.Unknown ->
+                        importErrorRes = R.string.ui_projects_cover_import_failed
+                }
+            } finally {
+                importing = false
+            }
+        }
+    }
+
+    val pickVisualMedia = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> handlePickedImage(uri) }
+    val pickFromFiles = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent(),
+    ) { uri -> handlePickedImage(uri) }
+
+    fun openPicker() {
+        if (importing) return
+        try {
+            pickVisualMedia.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+            )
+        } catch (notFound: ActivityNotFoundException) {
+            runCatching { pickFromFiles.launch("image/*") }.onFailure {
+                importErrorRes = R.string.ui_projects_cover_picker_unavailable
+            }
+        } catch (error: Exception) {
+            runCatching { pickFromFiles.launch("image/*") }.onFailure {
+                importErrorRes = R.string.ui_projects_cover_picker_unavailable
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         delay(260)
@@ -337,22 +421,95 @@ fun NewProjectSheet(
             ) {
                 ProjectCoverLayer(
                     coverColor = coverColor,
-                    coverImageUri = null,
+                    coverImageUri = coverImageUri,
                     seed = 0L,
                     modifier = Modifier.fillMaxSize(),
                 )
-                Text(
+                CoverTitleChip(
                     text = previewName,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
-                        .padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        letterSpacing = 0.4.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        .padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
+                )
+            }
+
+            Spacer(Modifier.height(ShotBoxDimens.Space12))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ShotBoxDimens.Space8),
+            ) {
+                OutlinedButton(
+                    onClick = { openPicker() },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(44.dp),
+                    enabled = !importing,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, ShotBoxOutline),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                    color = Color.White.copy(alpha = 0.92f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (coverImageUri.isNullOrBlank()) {
+                                R.string.ui_projects_cover_pick_image
+                            } else {
+                                R.string.ui_projects_cover_change_image
+                            },
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                    )
+                }
+                if (!coverImageUri.isNullOrBlank()) {
+                    OutlinedButton(
+                        onClick = {
+                            coverImageUri = null
+                            importErrorRes = null
+                        },
+                        modifier = Modifier.height(44.dp),
+                        enabled = !importing,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, ShotBoxOutline),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.ui_projects_cover_remove_image),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+            if (importing) {
+                Spacer(Modifier.height(ShotBoxDimens.Space8))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(14.dp),
+                        strokeWidth = 2.dp,
+                        color = ShotBoxPrimary,
+                    )
+                    Spacer(Modifier.width(ShotBoxDimens.Space8))
+                    Text(
+                        text = stringResource(R.string.ui_projects_cover_importing),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            importErrorRes?.let { errorRes ->
+                Spacer(Modifier.height(ShotBoxDimens.Space4))
+                Text(
+                    text = stringResource(errorRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ShotBoxError,
                 )
             }
 
@@ -386,9 +543,9 @@ fun NewProjectSheet(
                                 .border(
                                     width = if (isSelected) 2.dp else 1.dp,
                                     color = if (isSelected) {
-                                        ShotBoxPrimary
+                                        MaterialTheme.colorScheme.onSurface
                                     } else {
-                                        Color.White.copy(alpha = 0.18f)
+                                        Color(0xFF161513).copy(alpha = 0.12f)
                                     },
                                     shape = CircleShape,
                                 ),
@@ -398,7 +555,7 @@ fun NewProjectSheet(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
-                                    tint = Color(0xFF0B0C0F),
+                                    tint = Color.White,
                                     modifier = Modifier.size(18.dp),
                                 )
                             }
@@ -430,11 +587,12 @@ fun NewProjectSheet(
                 onClick = {
                     if (name.isBlank()) {
                         showError = true
-                    } else {
+                    } else if (!importing) {
                         scope.launch { sheetState.hide() }
-                        onCreate(name.trim(), ratio, coverColor)
+                        onCreate(name.trim(), ratio, coverColor, coverImageUri)
                     }
                 },
+                enabled = !importing,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),

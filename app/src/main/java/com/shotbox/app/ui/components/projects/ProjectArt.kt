@@ -3,21 +3,22 @@ package com.shotbox.app.ui.components.projects
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.foundation.border
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -28,36 +29,47 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.shotbox.app.R
 import com.shotbox.app.ui.theme.ShotBoxBrushes
+import com.shotbox.app.ui.theme.ShotBoxOnSurfaceVariant
 import com.shotbox.app.ui.theme.ShotBoxPrimary
+import com.shotbox.app.ui.theme.ShotBoxPrimaryContainer
 import com.shotbox.app.ui.theme.ShotBoxSecondary
-import com.shotbox.app.ui.theme.ShotBoxSurfaceVariant
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
 
 /**
  * The five cover swatches exposed by the "new project" sheet. Values come from
- * the frozen DESIGN.md cover palette; they are never used as UI accents.
+ * the cover palette; they are never used as UI accents.
  */
 data class CoverSwatch(val color: Int, @StringRes val labelRes: Int)
 
 val ProjectCoverPalette = listOf(
-    CoverSwatch(0xFFE4A951.toInt(), R.string.ui_projects_color_amber),
-    CoverSwatch(0xFFC9644B.toInt(), R.string.ui_projects_color_brick),
-    CoverSwatch(0xFF4F7F6C.toInt(), R.string.ui_projects_color_pine),
-    CoverSwatch(0xFF46648F.toInt(), R.string.ui_projects_color_night),
-    CoverSwatch(0xFF7C6396.toInt(), R.string.ui_projects_color_dusk),
+    CoverSwatch(0xFFE8A33A.toInt(), R.string.ui_projects_color_amber),
+    CoverSwatch(0xFFD95F45.toInt(), R.string.ui_projects_color_brick),
+    CoverSwatch(0xFF3F8C76.toInt(), R.string.ui_projects_color_pine),
+    CoverSwatch(0xFF3F66C9.toInt(), R.string.ui_projects_color_night),
+    CoverSwatch(0xFF7A64C4.toInt(), R.string.ui_projects_color_dusk),
 )
 
-private val Ink = Color(0xFF090A0D)
-private val InkDeep = Color(0xFF05060A)
+private val Ink = Color(0xFF161513)
+private val Paper = Color(0xFFFFFBF5)
 
-/** Full-bleed cinematic cover art, deterministic per project id. */
+/**
+ * Full-bleed daylight poster cover, deterministic per project id.
+ *
+ * v1.6 replaces the dark "night room" art with a soft pastel poster: a wash of
+ * the project colour, a paper-white sun and three hand-drawn compositions
+ * (hills, skyline, studio arch). Title chips are ink-on-glass, so covers stay
+ * readable in the light theme and when a custom photo is used.
+ */
 @Composable
 fun ProjectCoverArt(
     coverColor: Int,
@@ -66,19 +78,8 @@ fun ProjectCoverArt(
 ) {
     val base = Color(coverColor)
     Canvas(modifier) {
-        val variant = if (seed % 2L == 0L) 0 else 1
-        drawCinematicFrame(base, seed, variant)
-        drawRect(
-            Brush.verticalGradient(
-                0f to Color.Black.copy(alpha = 0.24f),
-                0.42f to Color.Transparent,
-                1f to Color.Black.copy(alpha = 0.72f),
-            ),
-        )
-        // very faint rule-of-thirds guides for the "viewfinder" feel
-        val guide = Color.White.copy(alpha = 0.035f)
-        drawLine(guide, Offset(size.width / 3f, 0f), Offset(size.width / 3f, size.height), 1f)
-        drawLine(guide, Offset(size.width * 2f / 3f, 0f), Offset(size.width * 2f / 3f, size.height), 1f)
+        val variant = (((seed % 3L) + 3L) % 3L).toInt()
+        drawDaylightPoster(base, seed, variant)
     }
 }
 
@@ -86,10 +87,9 @@ fun ProjectCoverArt(
  * Shared 16:9 cover renderer used by the project card, detail hero, cover
  * editor and the new-project preview.
  *
- * A custom [coverImageUri] always fills the frame with CenterCrop; otherwise the
- * deterministic [ProjectCoverArt] generated from [seed] is shown. The scrim and
- * the clapper stripe are part of the cover language, so every entry point looks
- * identical. Callers only add their own badges/labels on top.
+ * A custom [coverImageUri] fills the frame with CenterCrop; otherwise the
+ * deterministic [ProjectCoverArt] generated from [seed] is shown. Callers add
+ * their own glass chips and badges on top.
  */
 @Composable
 fun ProjectCoverLayer(
@@ -113,28 +113,32 @@ fun ProjectCoverLayer(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.22f),
-                        0.42f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.72f),
-                    ),
-                ),
-        )
-        CoverClapperStrip(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 14.dp)
-                .width(74.dp)
-                .height(6.dp),
-        )
     }
 }
 
-/** Programmatic stand-in for a missing reference frame. */
+/** Glass title chip laid over a cover: readable on pastel art and photos alike. */
+@Composable
+fun CoverTitleChip(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = text,
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(Color.White.copy(alpha = 0.9f))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        style = MaterialTheme.typography.labelMedium.copy(
+            letterSpacing = 0.3.sp,
+            fontWeight = FontWeight.SemiBold,
+        ),
+        color = Ink,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** Programmatic paper stand-in for a missing reference frame. */
 @Composable
 fun ShotArtwork(
     coverColor: Int,
@@ -143,291 +147,339 @@ fun ShotArtwork(
 ) {
     val base = Color(coverColor)
     Canvas(modifier) {
-        val variant = ((seed % 3L) + 3L).toInt() % 3
-        drawCinematicFrame(base, seed, variant)
+        val w = size.width
+        val h = size.height
+        if (w <= 1f || h <= 1f) return@Canvas
+        val random = Random((seed xor (seed ushr 32)).toInt())
         drawRect(
             Brush.verticalGradient(
-                0f to Color.Black.copy(alpha = 0.18f),
-                0.5f to Color.Transparent,
-                1f to Color.Black.copy(alpha = 0.62f),
+                listOf(Color(0xFFF2F0EB), Color(0xFFE8E4DC)),
+                startY = 0f,
+                endY = h,
             ),
         )
-    }
-}
-
-private fun DrawScope.drawCinematicFrame(base: Color, seed: Long, variant: Int) {
-    val w = size.width
-    val h = size.height
-    if (w <= 0f || h <= 0f) return
-    val random = Random((seed xor (seed ushr 32)).toInt())
-
-    val skyTop = lerp(base, InkDeep, 0.22f)
-    val skyMid = lerp(base, Ink, 0.58f)
-    drawRect(
-        Brush.verticalGradient(listOf(skyTop, skyMid, InkDeep), startY = 0f, endY = h),
-    )
-
-    if (variant != 2) {
-        val sunCenter = Offset(
-            w * (0.56f + random.nextFloat() * 0.3f),
-            h * (0.16f + random.nextFloat() * 0.16f),
-        )
-        val sunRadius = min(w, h) * (0.05f + random.nextFloat() * 0.035f)
+        // A quiet tint of the project colour so empty frames still belong to it.
+        val cx = w * (0.72f + random.nextFloat() * 0.12f)
+        val cy = h * (0.24f + random.nextFloat() * 0.12f)
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(ShotBoxPrimary.copy(alpha = 0.32f), Color.Transparent),
-                center = sunCenter,
-                radius = sunRadius * 5f,
+                colors = listOf(base.copy(alpha = 0.26f), Color.Transparent),
+                center = Offset(cx, cy),
+                radius = max(w, h) * 0.72f,
             ),
-            radius = sunRadius * 5f,
-            center = sunCenter,
-        )
-        drawCircle(
-            color = Color(0xFFF7E4BB).copy(alpha = 0.86f),
-            radius = sunRadius,
-            center = sunCenter,
-        )
-    }
-
-    when (variant) {
-        0 -> drawSkyline(base, random)
-        1 -> drawRidge(base, random)
-        else -> drawInterior(base, random)
-    }
-
-    // Film grain: sparse horizontal specks, static and cheap.
-    val grain = Color.White.copy(alpha = 0.02f)
-    var i = 0
-    while (i < 16) {
-        val y = (i + 0.5f) / 16f * h
-        drawRect(grain, Offset(0f, y), Size(w, max(1f, h * 0.0035f)))
-        i++
-    }
-
-    drawRect(
-        brush = Brush.radialGradient(
-            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f)),
-            center = Offset(w / 2f, h / 2f),
             radius = max(w, h) * 0.72f,
-        ),
-    )
+            center = Offset(cx, cy),
+        )
+        // Faint registration frame: reads as a placeholder slate, not an image.
+        val inset = min(w, h) * 0.09f
+        drawRoundRect(
+            color = Ink.copy(alpha = 0.08f),
+            topLeft = Offset(inset, inset),
+            size = Size(w - inset * 2f, h - inset * 2f),
+            cornerRadius = CornerRadius(10f),
+            style = Stroke(width = max(1f, w * 0.002f)),
+        )
+        // Small warm marker dot.
+        drawCircle(
+            color = base.copy(alpha = 0.55f),
+            radius = max(2f, min(w, h) * 0.018f),
+            center = Offset(w - inset * 1.6f, h - inset * 1.6f),
+        )
+    }
 }
 
-private fun DrawScope.drawSkyline(base: Color, random: Random) {
+private fun DrawScope.drawDaylightPoster(base: Color, seed: Long, variant: Int) {
     val w = size.width
     val h = size.height
-    val horizon = h * 0.74f
-    drawRect(InkDeep.copy(alpha = 0.6f), Offset(0f, horizon), Size(w, h - horizon))
+    if (w <= 1f || h <= 1f) return
+    val random = Random((seed xor (seed ushr 32)).toInt())
 
-    var x = -w * 0.03f
-    while (x < w) {
-        val buildingWidth = w * (0.055f + random.nextFloat() * 0.1f)
-        val buildingHeight = h * (0.12f + random.nextFloat() * 0.36f)
-        val top = horizon - buildingHeight
-        val buildingColor = lerp(base, Color.Black, 0.82f).copy(alpha = 0.96f)
-        drawRect(buildingColor, Offset(x, top), Size(buildingWidth, buildingHeight + 2f))
+    // 1. Pastel wash of the project colour, light at the top.
+    drawRect(
+        Brush.linearGradient(
+            colors = listOf(
+                lerp(base, Paper, 0.66f),
+                lerp(base, Paper, 0.44f),
+                lerp(base, Paper, 0.2f),
+            ),
+            start = Offset(0f, 0f),
+            end = Offset(w, h),
+        ),
+    )
+    // 2. Soft glow.
+    drawRect(
+        Brush.radialGradient(
+            colors = listOf(Color.White.copy(alpha = 0.42f), Color.Transparent),
+            center = Offset(w * 0.78f, h * 0.12f),
+            radius = max(w, h) * 0.7f,
+        ),
+    )
+    // 3. Paper-white sun.
+    val sunCenter = Offset(
+        w * (0.66f + random.nextFloat() * 0.18f),
+        h * (0.2f + random.nextFloat() * 0.12f),
+    )
+    val sunRadius = min(w, h) * (0.13f + random.nextFloat() * 0.045f)
+    drawCircle(color = Paper.copy(alpha = 0.82f), radius = sunRadius, center = sunCenter)
 
-        if (random.nextFloat() > 0.82f) {
-            drawLine(
-                color = buildingColor,
-                start = Offset(x + buildingWidth * 0.5f, top),
-                end = Offset(x + buildingWidth * 0.5f, top - h * (0.03f + random.nextFloat() * 0.04f)),
-                strokeWidth = max(1f, w * 0.0018f),
+    when (variant) {
+        0 -> drawHills(base, random)
+        1 -> drawCity(base, random)
+        else -> drawStudioArch(base, random)
+    }
+
+    // Subtle paper grain.
+    if (w > 120f) {
+        repeat(48) {
+            drawCircle(
+                color = Color.White.copy(alpha = 0.22f),
+                radius = max(0.8f, w * 0.002f),
+                center = Offset(random.nextFloat() * w, random.nextFloat() * h),
             )
         }
+    }
+}
 
-        val cols = max(1, (buildingWidth / (w * 0.016f)).toInt())
-        val rows = max(1, (buildingHeight / (h * 0.055f)).toInt())
+private fun DrawScope.drawHills(base: Color, random: Random) {
+    val w = size.width
+    val h = size.height
+    val horizon = h * 0.68f
+
+    // Far ridge: slightly deeper pastel.
+    val far = Path().apply {
+        moveTo(0f, h)
+        lineTo(0f, horizon)
+        var x = 0f
+        while (x < w) {
+            val nextX = x + w * (0.22f + random.nextFloat() * 0.18f)
+            quadraticBezierTo(
+                (x + nextX) / 2f,
+                horizon - h * (0.08f + random.nextFloat() * 0.12f),
+                min(nextX, w),
+                horizon + h * (random.nextFloat() * 0.06f),
+            )
+            x = nextX
+        }
+        lineTo(w, h)
+        close()
+    }
+    drawPath(far, lerp(base, Paper, 0.12f).copy(alpha = 0.94f))
+
+    // Near hill: the richest tone in the frame.
+    val near = Path().apply {
+        moveTo(0f, h)
+        lineTo(0f, h * 0.82f)
+        var x = 0f
+        while (x < w) {
+            val nextX = x + w * (0.26f + random.nextFloat() * 0.2f)
+            quadraticBezierTo(
+                (x + nextX) / 2f,
+                h * (0.72f + random.nextFloat() * 0.1f),
+                min(nextX, w),
+                h * (0.82f + random.nextFloat() * 0.04f),
+            )
+            x = nextX
+        }
+        lineTo(w, h)
+        close()
+    }
+    drawPath(near, lerp(base, Ink, 0.26f).copy(alpha = 0.94f))
+
+    // Lonely figure on the crest.
+    val figureX = w * (0.3f + random.nextFloat() * 0.22f)
+    val feetY = h * 0.82f
+    val figH = h * 0.16f
+    drawCircle(Ink.copy(alpha = 0.86f), radius = figH * 0.16f, center = Offset(figureX, feetY - figH * 0.78f))
+    drawRoundRect(
+        color = Ink.copy(alpha = 0.86f),
+        topLeft = Offset(figureX - figH * 0.17f, feetY - figH * 0.68f),
+        size = Size(figH * 0.34f, figH * 0.68f),
+        cornerRadius = CornerRadius(figH * 0.14f),
+    )
+    // Two birds.
+    repeat(2) { index ->
+        val bx = w * (0.22f + index * 0.1f + random.nextFloat() * 0.05f)
+        val by = h * (0.26f + index * 0.07f)
+        val wing = w * 0.028f
+        drawArc(
+            color = Ink.copy(alpha = 0.42f),
+            startAngle = 200f,
+            sweepAngle = 140f,
+            useCenter = false,
+            topLeft = Offset(bx - wing, by - wing * 0.5f),
+            size = Size(wing * 2f, wing),
+            style = Stroke(width = max(1.2f, w * 0.004f)),
+        )
+    }
+}
+
+private fun DrawScope.drawCity(base: Color, random: Random) {
+    val w = size.width
+    val h = size.height
+    val ground = h * 0.86f
+
+    // Back row.
+    var x = -w * 0.02f
+    while (x < w) {
+        val bw = w * (0.09f + random.nextFloat() * 0.09f)
+        val bh = h * (0.2f + random.nextFloat() * 0.28f)
+        val top = h * 0.78f - bh
+        drawRoundRect(
+            color = lerp(base, Paper, 0.3f).copy(alpha = 0.9f),
+            topLeft = Offset(x, top),
+            size = Size(bw, h - top),
+            cornerRadius = CornerRadius(bw * 0.16f),
+        )
+        x += bw + w * 0.02f
+    }
+
+    // Front row with paper windows.
+    x = -w * 0.04f
+    while (x < w) {
+        val bw = w * (0.1f + random.nextFloat() * 0.12f)
+        val bh = h * (0.16f + random.nextFloat() * 0.3f)
+        val top = ground - bh
+        val tone = lerp(base, Ink, 0.14f + random.nextFloat() * 0.14f)
+        drawRoundRect(
+            color = tone.copy(alpha = 0.94f),
+            topLeft = Offset(x, top),
+            size = Size(bw, bh + 2f),
+            cornerRadius = CornerRadius(bw * 0.12f),
+        )
+        val cols = max(1, (bw / (w * 0.035f)).toInt())
+        val rows = max(1, (bh / (h * 0.085f)).toInt())
         for (c in 0 until cols) {
             for (r in 0 until rows) {
-                if (random.nextFloat() > 0.6f) continue
-                val windowX = x + buildingWidth * (0.14f + c * (0.72f / cols))
-                val windowY = top + buildingHeight * (0.12f + r * (0.7f / rows))
-                val warm = random.nextFloat()
-                val windowColor = when {
-                    warm > 0.74f -> ShotBoxPrimary.copy(alpha = 0.72f)
-                    warm > 0.46f -> ShotBoxSecondary.copy(alpha = 0.4f)
-                    else -> Color(0xFFDDE3EA).copy(alpha = 0.2f)
-                }
-                drawRect(
-                    windowColor,
-                    Offset(windowX, windowY),
-                    Size(
-                        max(1f, buildingWidth * 0.045f),
-                        max(1f, buildingHeight * 0.022f),
+                if (random.nextFloat() > 0.55f) continue
+                drawRoundRect(
+                    color = Paper.copy(alpha = 0.55f),
+                    topLeft = Offset(
+                        x + bw * (0.18f + c * (0.64f / cols)),
+                        top + bh * (0.16f + r * (0.62f / rows)),
                     ),
+                    size = Size(max(2f, bw * 0.09f), max(2f, bh * 0.05f)),
+                    cornerRadius = CornerRadius(2f),
                 )
             }
         }
-        x += buildingWidth + w * (0.008f + random.nextFloat() * 0.018f)
+        x += bw + w * 0.012f
     }
 
-    // Foreground railing and a lonely silhouette.
-    val railY = h * 0.88f
-    drawLine(
-        color = InkDeep.copy(alpha = 0.92f),
-        start = Offset(0f, railY),
-        end = Offset(w, railY),
-        strokeWidth = max(1.5f, h * 0.011f),
-    )
-    val figureX = w * (0.3f + random.nextFloat() * 0.24f)
-    drawCircle(InkDeep, radius = h * 0.028f, center = Offset(figureX, railY - h * 0.062f))
-    drawRoundRect(
-        color = InkDeep,
-        topLeft = Offset(figureX - h * 0.027f, railY - h * 0.052f),
-        size = Size(h * 0.054f, h * 0.095f),
-        cornerRadius = CornerRadius(h * 0.018f),
-    )
+    // Ground line + reflection strokes.
+    drawRect(Ink.copy(alpha = 0.78f), Offset(0f, ground), Size(w, max(2f, h * 0.012f)))
+    repeat(5) { index ->
+        val y = ground + h * (0.03f + index * 0.026f)
+        val startX = w * (0.1f + random.nextFloat() * 0.3f)
+        drawLine(
+            color = Paper.copy(alpha = 0.36f),
+            start = Offset(startX, y),
+            end = Offset(startX + w * (0.18f + random.nextFloat() * 0.26f), y),
+            strokeWidth = max(1.2f, h * 0.008f),
+        )
+    }
 }
 
-private fun DrawScope.drawRidge(base: Color, random: Random) {
+private fun DrawScope.drawStudioArch(base: Color, random: Random) {
     val w = size.width
     val h = size.height
-    val horizon = h * 0.7f
 
-    val farPath = Path().apply {
-        moveTo(0f, horizon)
-        lineTo(0f, horizon - h * 0.02f)
-        var x = 0f
-        while (x < w) {
-            val nextX = x + w * (0.1f + random.nextFloat() * 0.16f)
-            val peakY = h * (horizon / h - 0.07f - random.nextFloat() * 0.16f)
-            quadraticBezierTo(
-                (x + nextX) / 2f,
-                peakY,
-                min(nextX, w),
-                h * (horizon / h - 0.02f - random.nextFloat() * 0.05f),
-            )
-            x = nextX
-        }
-        lineTo(w, h)
-        lineTo(0f, h)
-        close()
-    }
-    drawPath(farPath, lerp(base, InkDeep, 0.66f).copy(alpha = 0.88f))
-
-    val nearPath = Path().apply {
-        moveTo(0f, h * 0.86f)
-        var x = 0f
-        while (x < w) {
-            val nextX = x + w * (0.16f + random.nextFloat() * 0.18f)
-            quadraticBezierTo(
-                (x + nextX) / 2f,
-                h * (0.78f + random.nextFloat() * 0.1f),
-                min(nextX, w),
-                h * (0.86f + random.nextFloat() * 0.03f),
-            )
-            x = nextX
-        }
-        lineTo(w, h)
-        lineTo(0f, h)
-        close()
-    }
-    drawPath(nearPath, InkDeep.copy(alpha = 0.94f))
-
-    val figureX = w * (0.5f + random.nextFloat() * 0.16f)
-    drawCircle(InkDeep, radius = h * 0.03f, center = Offset(figureX, h * 0.78f))
-    drawRoundRect(
-        color = InkDeep,
-        topLeft = Offset(figureX - h * 0.028f, h * 0.805f),
-        size = Size(h * 0.056f, h * 0.105f),
-        cornerRadius = CornerRadius(h * 0.02f),
-    )
-}
-
-private fun DrawScope.drawInterior(base: Color, random: Random) {
-    val w = size.width
-    val h = size.height
-    drawRect(
-        Brush.verticalGradient(
-            listOf(lerp(base, InkDeep, 0.52f), InkDeep),
-            startY = 0f,
-            endY = h,
-        ),
-    )
-
-    val windowLeft = w * 0.12f
-    val windowTop = h * 0.16f
-    val windowWidth = w * 0.34f
-    val windowHeight = h * 0.44f
-    drawRect(
-        color = Color(0xFF10131A),
-        topLeft = Offset(windowLeft - 2f, windowTop - 2f),
-        size = Size(windowWidth + 4f, windowHeight + 4f),
-    )
-    drawRect(
-        brush = Brush.verticalGradient(
-            listOf(
-                ShotBoxPrimary.copy(alpha = 0.55f),
-                Color(0xFF8AA6C8).copy(alpha = 0.22f),
+    // Big arch window on the left.
+    val archLeft = w * 0.12f
+    val archTop = h * 0.14f
+    val archWidth = w * 0.38f
+    val archBottom = h * 0.86f
+    val archPath = Path().apply {
+        addRoundRect(
+            androidx.compose.ui.geometry.RoundRect(
+                Rect(archLeft, archTop, archLeft + archWidth, archBottom),
+                topLeft = CornerRadius(archWidth / 2f),
+                topRight = CornerRadius(archWidth / 2f),
+                bottomLeft = CornerRadius(8f),
+                bottomRight = CornerRadius(8f),
             ),
-            startY = windowTop,
-            endY = windowTop + windowHeight,
-        ),
-        topLeft = Offset(windowLeft, windowTop),
-        size = Size(windowWidth, windowHeight),
-    )
-    val frameColor = InkDeep
-    drawRect(
-        frameColor,
-        Offset(windowLeft + windowWidth / 2f - 1.5f, windowTop),
-        Size(3f, windowHeight),
-    )
-    drawRect(
-        frameColor,
-        Offset(windowLeft, windowTop + windowHeight / 2f - 1.5f),
-        Size(windowWidth, 3f),
-    )
-
-    val shaft = Path().apply {
-        moveTo(windowLeft + windowWidth * 0.12f, windowTop + windowHeight)
-        lineTo(windowLeft + windowWidth * 0.98f, windowTop + windowHeight)
-        lineTo(w * 0.94f, h)
-        lineTo(w * 0.4f, h)
-        close()
+        )
     }
     drawPath(
-        path = shaft,
-        brush = Brush.linearGradient(
-            colors = listOf(ShotBoxPrimary.copy(alpha = 0.14f), Color.Transparent),
-            start = Offset(windowLeft, windowTop),
-            end = Offset(w * 0.8f, h),
+        path = archPath,
+        brush = Brush.verticalGradient(
+            colors = listOf(Paper.copy(alpha = 0.85f), lerp(base, Ink, 0.18f).copy(alpha = 0.82f)),
+            startY = archTop,
+            endY = archBottom,
         ),
     )
+    drawPath(path = archPath, color = Ink.copy(alpha = 0.1f), style = Stroke(width = max(1.5f, w * 0.004f)))
 
-    // A low table and a seated silhouette.
-    val tableY = h * 0.84f
+    // Floor line.
+    val floorY = h * 0.86f
+    drawLine(
+        color = Ink.copy(alpha = 0.55f),
+        start = Offset(w * 0.06f, floorY),
+        end = Offset(w * 0.94f, floorY),
+        strokeWidth = max(2f, h * 0.012f),
+    )
+
+    // Side table and a vase with two leaves.
+    val tableX = w * 0.58f
+    val tableTop = h * 0.62f
     drawRoundRect(
-        color = InkDeep.copy(alpha = 0.9f),
-        topLeft = Offset(w * 0.46f, tableY),
-        size = Size(w * 0.4f, h * 0.05f),
+        color = Ink.copy(alpha = 0.82f),
+        topLeft = Offset(tableX, tableTop),
+        size = Size(w * 0.3f, h * 0.026f),
         cornerRadius = CornerRadius(h * 0.012f),
     )
-    val figureX = w * (0.6f + random.nextFloat() * 0.05f)
-    drawCircle(InkDeep, radius = h * 0.052f, center = Offset(figureX, tableY - h * 0.24f))
+    drawRect(
+        color = Ink.copy(alpha = 0.82f),
+        topLeft = Offset(tableX + w * 0.035f, tableTop + h * 0.02f),
+        size = Size(w * 0.02f, h * 0.24f),
+    )
+    drawRect(
+        color = Ink.copy(alpha = 0.82f),
+        topLeft = Offset(tableX + w * 0.24f, tableTop + h * 0.02f),
+        size = Size(w * 0.02f, h * 0.24f),
+    )
+    val vaseX = tableX + w * (0.12f + random.nextFloat() * 0.05f)
+    val vaseW = w * 0.06f
     drawRoundRect(
-        color = InkDeep,
-        topLeft = Offset(figureX - w * 0.06f, tableY - h * 0.19f),
-        size = Size(w * 0.12f, h * 0.19f),
-        cornerRadius = CornerRadius(w * 0.03f),
+        color = lerp(base, Ink, 0.3f),
+        topLeft = Offset(vaseX, tableTop - h * 0.1f),
+        size = Size(vaseW, h * 0.1f),
+        cornerRadius = CornerRadius(vaseW * 0.4f),
+    )
+    val stemTop = tableTop - h * 0.22f
+    drawLine(
+        color = Ink.copy(alpha = 0.7f),
+        start = Offset(vaseX + vaseW / 2f, tableTop - h * 0.1f),
+        end = Offset(vaseX + vaseW / 2f, stemTop),
+        strokeWidth = max(1.5f, w * 0.0045f),
+    )
+    drawOval(
+        color = lerp(base, Ink, 0.16f),
+        topLeft = Offset(vaseX + vaseW * 0.55f, stemTop - h * 0.01f),
+        size = Size(w * 0.075f, h * 0.05f),
+    )
+    drawOval(
+        color = lerp(base, Ink, 0.1f),
+        topLeft = Offset(vaseX - w * 0.035f, stemTop + h * 0.035f),
+        size = Size(w * 0.07f, h * 0.045f),
     )
 }
 
-/** Brand mark: amber gradient tile with a clapperboard glyph drawn on Canvas. */
+/** Brand mark: vermilion gradient tile with a white clapperboard glyph. */
 @Composable
 fun BrandClapperLogo(modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
             .size(46.dp)
-            .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f))
+            .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.22f))
             .clip(shape)
             .background(ShotBoxBrushes.Amber)
-            .border(1.dp, Color.White.copy(alpha = 0.18f), shape),
+            .border(1.dp, Color.White.copy(alpha = 0.3f), shape),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(25.dp)) {
-            val glyph = Color(0xFF1A1200)
+            val glyph = Color.White
+            val cut = Color(0xFFF05523)
             val w = size.width
             val h = size.height
             rotate(-14f, pivot = Offset(w * 0.14f, h * 0.36f)) {
@@ -439,7 +491,7 @@ fun BrandClapperLogo(modifier: Modifier = Modifier) {
                 )
                 for (index in 0..2) {
                     drawRect(
-                        color = ShotBoxPrimary,
+                        color = cut,
                         topLeft = Offset(w * (0.2f + index * 0.21f), h * 0.2f),
                         size = Size(w * 0.055f, h * 0.13f),
                     )
@@ -453,7 +505,7 @@ fun BrandClapperLogo(modifier: Modifier = Modifier) {
             )
             for (index in 0..2) {
                 drawRect(
-                    color = ShotBoxPrimary,
+                    color = cut,
                     topLeft = Offset(w * (0.2f + index * 0.21f), h * 0.42f),
                     size = Size(w * 0.055f, h * 0.09f),
                 )
@@ -462,12 +514,12 @@ fun BrandClapperLogo(modifier: Modifier = Modifier) {
     }
 }
 
-/** 4dp amber clapper stripe used at the left of a scene header. */
+/** 4dp clapper stripe used at the left of a scene header. */
 @Composable
 fun ClapperStripe(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         drawRoundRect(
-            color = ShotBoxSurfaceVariant,
+            color = ShotBoxPrimaryContainer,
             cornerRadius = CornerRadius(2.dp.toPx()),
         )
         clipRect {
@@ -476,7 +528,7 @@ fun ClapperStripe(modifier: Modifier = Modifier) {
                 val stripeWidth = 2.5.dp.toPx()
                 while (x < size.width + size.height) {
                     drawRect(
-                        color = ShotBoxPrimary.copy(alpha = 0.72f),
+                        color = ShotBoxPrimary,
                         topLeft = Offset(x, -size.height),
                         size = Size(stripeWidth, size.height * 3f),
                     )
@@ -487,33 +539,33 @@ fun ClapperStripe(modifier: Modifier = Modifier) {
     }
 }
 
-/** Small diagonal-striped tag overlaid on the top-left of a cover. */
+/** Small diagonal-striped tag overlaid on a cover (ink slate + orange stripes). */
 @Composable
 fun CoverClapperStrip(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         clipRect {
-            drawRect(Color(0xFF111318).copy(alpha = 0.9f))
+            drawRoundRect(Color(0xFF161513), cornerRadius = CornerRadius(size.height / 2f))
             rotate(-18f, pivot = Offset(0f, 0f)) {
                 var x = -size.height
-                val stripeWidth = 5.dp.toPx()
+                val stripeWidth = 4.dp.toPx()
                 while (x < size.width + size.height) {
                     drawRect(
                         color = ShotBoxPrimary,
                         topLeft = Offset(x, 0f),
                         size = Size(stripeWidth, size.height * 2f),
                     )
-                    x += stripeWidth * 2f
+                    x += stripeWidth * 2.4f
                 }
             }
         }
     }
 }
 
-/** Viewfinder corner brackets for the detail hero preview. */
+/** Viewfinder corner brackets for cover previews. */
 @Composable
 fun ViewfinderCorners(
     modifier: Modifier = Modifier,
-    color: Color = Color.White.copy(alpha = 0.5f),
+    color: Color = Color.White.copy(alpha = 0.6f),
     length: Dp = 12.dp,
     strokeWidth: Dp = 1.dp,
 ) {
@@ -540,7 +592,7 @@ fun ViewfinderCorners(
 @Composable
 fun ClockGlyph(
     modifier: Modifier = Modifier,
-    color: Color = Color.White.copy(alpha = 0.55f),
+    color: Color = ShotBoxOnSurfaceVariant,
 ) {
     Canvas(modifier) {
         val stroke = 1.2.dp.toPx()
@@ -573,15 +625,15 @@ fun ClapperIllustration(modifier: Modifier = Modifier) {
         val w = size.width
         val h = size.height
         val stroke = Stroke(width = 1.5.dp.toPx())
-        val line = ShotBoxPrimary.copy(alpha = 0.55f)
-        val fill = ShotBoxPrimary.copy(alpha = 0.07f)
-        val secondaryLine = Color.White.copy(alpha = 0.12f)
+        val line = ShotBoxPrimary.copy(alpha = 0.8f)
+        val fill = ShotBoxPrimary.copy(alpha = 0.1f)
+        val secondaryLine = Ink.copy(alpha = 0.16f)
 
         drawCircle(fill, radius = min(w, h) * 0.44f, center = Offset(w / 2f, h / 2f))
 
         // top flap
         rotate(-12f, pivot = Offset(w * 0.18f, h * 0.44f)) {
-            val flap = androidx.compose.ui.geometry.Rect(
+            val flap = Rect(
                 offset = Offset(w * 0.16f, h * 0.24f),
                 size = Size(w * 0.68f, h * 0.12f),
             )
@@ -635,7 +687,7 @@ fun ClapperIllustration(modifier: Modifier = Modifier) {
             end = Offset(w * 0.42f, h * 0.64f),
             strokeWidth = 1.dp.toPx(),
         )
-        drawCircle(ShotBoxSecondary.copy(alpha = 0.5f), radius = h * 0.018f, center = Offset(w * 0.72f, h * 0.66f))
+        drawCircle(ShotBoxSecondary.copy(alpha = 0.65f), radius = h * 0.018f, center = Offset(w * 0.72f, h * 0.66f))
 
         // sprocket holes
         val holes = 8

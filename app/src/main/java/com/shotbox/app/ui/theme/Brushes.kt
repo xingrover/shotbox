@@ -6,24 +6,23 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 /**
- * Shared gradients. The design rule from DESIGN.md still holds: a gradient
- * is only allowed where a single warm light source makes sense (buttons,
- * progress, card top-light), never as a decorative banner.
+ * Shared gradients. A gradient is only allowed where one light source makes
+ * sense (buttons, progress, card top-light), never as a decorative banner.
  */
 object ShotBoxBrushes {
-    /** Primary button / FAB fill: amber to a deeper tungsten orange. */
-    val Amber = Brush.horizontalGradient(listOf(ShotBoxPrimary, ShotBoxAmberDeep))
+    /** Primary button / FAB fill: vermilion to a warmer orange. */
+    val Amber = Brush.horizontalGradient(listOf(ShotBoxPrimary, Color(0xFFFF7A45)))
 
-    /** Progress fills; reads as "lit from the left" on the dark track. */
+    /** Progress fills; reads as "lit from the left" on the paper track. */
     val Progress = Brush.horizontalGradient(listOf(ShotBoxPrimary, Color(0xFFFF9E5E)))
 
-    /** Top-light on cards: a barely lighter surface fading into the card colour. */
+    /** Top-light on cards: a barely brighter sheen fading into the card colour. */
     val CardTopLight = Brush.verticalGradient(
-        listOf(Color.White.copy(alpha = 0.045f), Color.Transparent),
+        listOf(Color.White.copy(alpha = 0.6f), Color.Transparent),
     )
 }
 
-/** Card fill: page surface at the top sinking one step darker at the bottom. */
+/** Card fill: crisp white at the top sinking to a barely warm paper bottom. */
 @Composable
 fun cardSurfaceBrush(): Brush = Brush.verticalGradient(
     listOf(
@@ -32,11 +31,14 @@ fun cardSurfaceBrush(): Brush = Brush.verticalGradient(
     ),
 )
 
-/** Sheet / dialog fill, one step lighter than cards. */
+/** Sheet / dialog fill: a clean lifted white. */
 @Composable
 fun elevatedSurfaceBrush(): Brush = Brush.verticalGradient(
     listOf(
-        MaterialTheme.colorScheme.surfaceContainerHighest,
-        MaterialTheme.colorScheme.surfaceContainerHigh,
+        MaterialTheme.colorScheme.surfaceContainerLowest,
+        MaterialTheme.colorScheme.surfaceContainerLowest,
     ),
 )
+
+/** Soft ambient shadow for paper cards on the warm canvas. */
+val ShotBoxCardShadow = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.05f), Color.Black.copy(alpha = 0.09f)))

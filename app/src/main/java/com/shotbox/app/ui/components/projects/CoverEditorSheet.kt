@@ -323,6 +323,7 @@ fun CoverEditorSheet(
                     .aspectRatio(16f / 9f)
                     .clip(RoundedCornerShape(12.dp))
                     .border(1.dp, ShotBoxOutline, RoundedCornerShape(12.dp))
+                    .clickable { openPicker() }
                     .semantics {
                         contentDescription = coverPreviewDescription
                     },
@@ -334,18 +335,11 @@ fun CoverEditorSheet(
                     modifier = Modifier.fillMaxSize(),
                     imageContentDescription = coverPreviewDescription,
                 )
-                Text(
+                CoverTitleChip(
                     text = projectName,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
-                        .padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        letterSpacing = 0.4.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = Color.White.copy(alpha = 0.92f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                        .padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
                 )
             }
 
@@ -389,9 +383,9 @@ fun CoverEditorSheet(
                                     .border(
                                         width = if (isSelected) 2.dp else 1.dp,
                                         color = if (isSelected) {
-                                            ShotBoxPrimary
+                                            MaterialTheme.colorScheme.onSurface
                                         } else {
-                                            Color.White.copy(alpha = 0.18f)
+                                            Color(0xFF161513).copy(alpha = 0.12f)
                                         },
                                         shape = CircleShape,
                                     ),
@@ -401,7 +395,7 @@ fun CoverEditorSheet(
                                     Icon(
                                         imageVector = Icons.Default.Check,
                                         contentDescription = null,
-                                        tint = Color(0xFF0B0C0F),
+                                        tint = Color.White,
                                         modifier = Modifier.size(18.dp),
                                     )
                                 }

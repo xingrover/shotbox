@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreVert
@@ -218,6 +219,7 @@ fun HeroPreview(
     scene: Scene?,
     totalDurationSec: Int,
     modifier: Modifier = Modifier,
+    onChangeCover: () -> Unit = {},
 ) {
     val shape = RoundedCornerShape(20.dp)
     val projectName = project.name.ifBlank {
@@ -230,7 +232,12 @@ fun HeroPreview(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(6.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f))
+            .shadow(
+                elevation = 8.dp,
+                shape = shape,
+                ambientColor = Color.Black.copy(alpha = 0.10f),
+                spotColor = Color.Black.copy(alpha = 0.14f),
+            )
             .clip(shape)
             .background(cardSurfaceBrush())
             .border(1.dp, ShotBoxOutlineVariant, shape)
@@ -241,7 +248,8 @@ fun HeroPreview(
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(14.dp))
-                .background(Color(0xFF090A0D))
+                .background(Color(0xFFF1EFEA))
+                .clickable(onClick = onChangeCover)
                 .semantics { contentDescription = coverDescription },
         ) {
             ProjectCoverLayer(
@@ -250,18 +258,11 @@ fun HeroPreview(
                 seed = project.id,
                 modifier = Modifier.fillMaxSize(),
             )
-            Text(
+            CoverTitleChip(
                 text = projectName,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
-                style = MaterialTheme.typography.labelLarge.copy(
-                    letterSpacing = 0.4.sp,
-                    fontWeight = FontWeight.SemiBold,
-                ),
-                color = Color.White.copy(alpha = 0.92f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                    .padding(start = 10.dp, end = 100.dp, bottom = 10.dp),
             )
             OverlayBadge(
                 text = stringResource(R.string.ui_projects_detail_cover_frame),
@@ -269,7 +270,31 @@ fun HeroPreview(
                     .align(Alignment.TopEnd)
                     .padding(10.dp),
             )
-            ViewfinderCorners(Modifier.fillMaxSize())
+            // Tapping the cover anywhere edits it; the pill advertises that.
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 10.dp, bottom = 10.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.92f))
+                    .clickable(onClick = onChangeCover)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(13.dp),
+                )
+                Text(
+                    text = stringResource(R.string.ui_projects_cover_edit_short),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                )
+            }
         }
 
         Spacer(Modifier.height(8.dp))
@@ -335,7 +360,12 @@ fun ProjectStatsStrip(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(6.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f))
+            .shadow(
+                elevation = 8.dp,
+                shape = shape,
+                ambientColor = Color.Black.copy(alpha = 0.10f),
+                spotColor = Color.Black.copy(alpha = 0.14f),
+            )
             .clip(shape)
             .background(cardSurfaceBrush())
             .border(1.dp, ShotBoxOutlineVariant, shape),
@@ -740,17 +770,19 @@ fun ShotCard(
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                0f to Color.Black.copy(alpha = 0.34f),
-                                0.42f to Color.Transparent,
-                                1f to Color.Black.copy(alpha = 0.5f),
+                if (!shot.imageUri.isNullOrBlank()) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    0f to Color.Black.copy(alpha = 0.3f),
+                                    0.42f to Color.Transparent,
+                                    1f to Color.Black.copy(alpha = 0.45f),
+                                ),
                             ),
-                        ),
-                )
+                    )
+                }
                 OverlayBadge(
                     text = shot.shotNumber,
                     modifier = Modifier

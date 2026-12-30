@@ -68,6 +68,7 @@ class StoryboardRepository(
         name: String,
         aspectRatio: AspectRatio = AspectRatio.R16_9,
         coverColor: Int = DEFAULT_COVER_COLOR,
+        coverImageUri: String? = null,
     ): Long {
         require(name.isNotBlank()) { "Project name must not be blank" }
         val timestamp = now()
@@ -76,6 +77,7 @@ class StoryboardRepository(
                 name = name.trim(),
                 aspectRatio = aspectRatio.name,
                 coverColor = coverColor,
+                coverImageUri = coverImageUri?.takeIf { it.isNotBlank() },
                 createdAt = timestamp,
                 updatedAt = timestamp,
                 isSample = false,

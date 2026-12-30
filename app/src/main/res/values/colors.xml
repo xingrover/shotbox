@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="shotbox_bg">#0A0A0D</color>
-    <color name="shotbox_surface">#15151A</color>
-    <color name="shotbox_primary">#F7B84B</color>
-    <color name="shotbox_on_primary">#1A1200</color>
-    <!-- Dark tile so the amber clapper foreground keeps its contrast. -->
-    <color name="ic_launcher_background">#15151A</color>
+    <color name="shotbox_bg">#F3F2EF</color>
+    <color name="shotbox_surface">#FFFFFF</color>
+    <color name="shotbox_primary">#F05523</color>
+    <color name="shotbox_on_primary">#FFFFFF</color>
+    <!-- Vermilion tile with a white clapper foreground. -->
+    <color name="ic_launcher_background">#F05523</color>
 </resources>

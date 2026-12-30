@@ -141,8 +141,8 @@ fun ProjectsScreen(onOpenProject: (Long) -> Unit) {
                     .shadow(
                         elevation = 10.dp,
                         shape = fabShape,
-                        ambientColor = Color.Black.copy(alpha = 0.5f),
-                        spotColor = Color.Black.copy(alpha = 0.6f),
+                        ambientColor = Color.Black.copy(alpha = 0.16f),
+                        spotColor = Color.Black.copy(alpha = 0.22f),
                     )
                     .clip(fabShape)
                     .background(ShotBoxBrushes.Amber),
@@ -224,9 +224,9 @@ fun ProjectsScreen(onOpenProject: (Long) -> Unit) {
     if (showCreateSheet) {
         NewProjectSheet(
             onDismiss = { showCreateSheet = false },
-            onCreate = { name, ratio, coverColor ->
+            onCreate = { name, ratio, coverColor, coverImageUri ->
                 showCreateSheet = false
-                viewModel.createProject(name, ratio, coverColor)
+                viewModel.createProject(name, ratio, coverColor, coverImageUri)
             },
         )
     }

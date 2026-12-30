@@ -75,7 +75,12 @@ class ProjectsViewModel(
         retryTrigger.value += 1
     }
 
-    fun createProject(name: String, aspectRatio: AspectRatio, coverColor: Int) {
+    fun createProject(
+        name: String,
+        aspectRatio: AspectRatio,
+        coverColor: Int,
+        coverImageUri: String? = null,
+    ) {
         if (name.isBlank()) return
         viewModelScope.launch {
             try {
@@ -83,6 +88,7 @@ class ProjectsViewModel(
                     name = name.trim(),
                     aspectRatio = aspectRatio,
                     coverColor = coverColor,
+                    coverImageUri = coverImageUri,
                 )
                 mutableEvents.tryEmit(ProjectsEvent.ProjectCreated)
                 mutableEvents.tryEmit(ProjectsEvent.Message(R.string.ui_projects_snack_created))

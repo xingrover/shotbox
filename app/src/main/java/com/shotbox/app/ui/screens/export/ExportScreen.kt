@@ -82,6 +82,9 @@ import com.shotbox.app.domain.model.ShotOrder
 import com.shotbox.app.ui.common.rememberShotBoxViewModelFactory
 import com.shotbox.app.ui.components.EmptyState
 import com.shotbox.app.ui.components.LoadingScreen
+import com.shotbox.app.ui.components.projects.CoverTitleChip
+import com.shotbox.app.ui.components.projects.OverlayBadge
+import com.shotbox.app.ui.components.projects.ProjectCoverLayer
 import com.shotbox.app.ui.components.projects.SelectableChip
 import com.shotbox.app.ui.screens.projectdetail.ProjectDetailUiState
 import com.shotbox.app.ui.screens.projectdetail.ProjectDetailViewModel
@@ -512,7 +515,7 @@ private fun PdfPreviewSection(
             .aspectRatio(pageAspect)
             .clip(RoundedCornerShape(10.dp))
             .background(PreviewColors.Paper)
-            .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(10.dp)),
+            .border(1.dp, Color.Black.copy(alpha = 0.08f), RoundedCornerShape(10.dp)),
     ) {
         if (preview != null) {
             Image(
@@ -600,43 +603,56 @@ private fun LongImagePreview(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(300.dp)
+            .height(320.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(PreviewColors.Sheet)
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
+            // Mirror of the exported cover: real project cover (photo or
+            // generated poster) with the project name on a glass chip.
             Box(
                 modifier = Modifier
-                    .width(4.dp)
-                    .height(52.dp)
-                    .background(MaterialTheme.colorScheme.primary),
-            )
-            Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "SHOTBOX",
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 2.sp),
-                    color = MaterialTheme.colorScheme.primary,
+                    .fillMaxWidth()
+                    .height(74.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(PreviewColors.Frame),
+            ) {
+                ProjectCoverLayer(
+                    coverColor = detail.project.coverColor,
+                    coverImageUri = detail.project.coverImageUri,
+                    seed = detail.project.id,
+                    modifier = Modifier.fillMaxSize(),
                 )
-                Text(
+                OverlayBadge(
+                    text = "SHOTBOX",
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(6.dp),
+                )
+                CoverTitleChip(
                     text = detail.project.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(6.dp),
                 )
                 Text(
                     text = summary,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(Color.White.copy(alpha = 0.9f))
+                        .padding(horizontal = 6.dp, vertical = 3.dp),
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
         firstScene?.let { sceneWithShots ->
             val scene = sceneWithShots.scene
             Row(
@@ -707,7 +723,8 @@ private fun LongImagePreviewCard(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp)),
     ) {
         if (options.includeImages) {
             Box(
@@ -1165,10 +1182,10 @@ private enum class ExportFormat(
 }
 
 private object PreviewColors {
-    val Paper = Color(0xFFF6F1E6)
-    val PaperInkMuted = Color(0xFF7B7466)
-    val Sheet = Color(0xFF0E1014)
-    val Frame = Color(0xFF0B0D11)
-    val AmberContainer = Color(0xFF3A2E1C)
-    val AmberSoft = Color(0xFFF0C67E)
+    val Paper = Color(0xFFF6F5F2)
+    val PaperInkMuted = Color(0xFF76736D)
+    val Sheet = Color(0xFFF4F3F0)
+    val Frame = Color(0xFFF1EFEA)
+    val AmberContainer = Color(0xFFFCE6DE)
+    val AmberSoft = Color(0xFFC43B12)
 }

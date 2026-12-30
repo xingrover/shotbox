@@ -256,6 +256,7 @@ fun ProjectDetailScreen(
                         onMoveShot = viewModel::moveShot,
                         onMoveTimelineShot = viewModel::moveTimelineShot,
                         onRequestPickSceneForShot = { showScenePicker = true },
+                        onCoverChange = { showCoverEditor = true },
                     )
                 }
             }
@@ -424,6 +425,7 @@ private fun DetailContent(
     onMoveShot: (Long, Int) -> Unit,
     onMoveTimelineShot: (Long, Int) -> Unit,
     onRequestPickSceneForShot: () -> Unit,
+    onCoverChange: () -> Unit,
 ) {
     val ratio = AspectRatio.fromStorage(detail.project.aspectRatio)
     val firstScene = detail.scenes.firstOrNull()
@@ -482,6 +484,7 @@ private fun DetailContent(
                         project = detail.project,
                         scene = firstScene?.scene,
                         totalDurationSec = totalDuration,
+                        onChangeCover = onCoverChange,
                     )
                     Spacer(Modifier.height(ShotBoxDimens.Space16))
                     ProjectStatsStrip(

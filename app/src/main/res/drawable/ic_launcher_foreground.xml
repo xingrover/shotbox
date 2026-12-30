@@ -7,41 +7,41 @@
 
     <!-- Clapperboard body -->
     <path
-        android:fillColor="#F2B544"
+        android:fillColor="#FFFFFF"
         android:pathData="M27,43 L81,43 A5,5 0 0 1 86,48 L86,78 A5,5 0 0 1 81,83 L27,83 A5,5 0 0 1 22,78 L22,48 A5,5 0 0 1 27,43 Z" />
 
     <!-- Top clapper stick, slightly angled for a hand-drawn feel -->
     <path
-        android:fillColor="#F2B544"
+        android:fillColor="#FFFFFF"
         android:pathData="M23,30 L84,22 L86,33 L25,41 Z" />
 
-    <!-- Diagonal clapper stripes -->
+    <!-- Diagonal clapper stripes cut out in the tile colour -->
     <path
-        android:fillColor="#1A1200"
+        android:fillColor="#F05523"
         android:pathData="M28,29.8 L38,28.6 L35,40.3 L25,41.5 Z" />
     <path
-        android:fillColor="#1A1200"
+        android:fillColor="#F05523"
         android:pathData="M48,27.5 L58,26.3 L55,38.0 L45,39.2 Z" />
     <path
-        android:fillColor="#1A1200"
+        android:fillColor="#F05523"
         android:pathData="M68,25.2 L78,24.0 L75,35.7 L65,36.9 Z" />
 
     <!-- Hinge and slate writing lines -->
     <path
-        android:fillColor="#1A1200"
+        android:fillColor="#F05523"
         android:pathData="M24,42 L86,42 L86,46 L24,46 Z" />
     <path
-        android:fillColor="#1A1200"
+        android:fillColor="#F05523"
         android:pathData="M32,54 L77,54 L77,57 L32,57 Z" />
     <path
-        android:fillColor="#1A1200"
+        android:fillColor="#F05523"
         android:pathData="M32,63 L68,63 L68,66 L32,66 Z" />
     <path
-        android:fillColor="#1A1200"
+        android:fillColor="#F05523"
         android:pathData="M32,72 L73,72 L73,75 L32,75 Z" />
 
-    <!-- Small dark viewfinder dot for a camera hint -->
+    <!-- Small viewfinder dot for a camera hint -->
     <path
-        android:fillColor="#1A1200"
+        android:fillColor="#F05523"
         android:pathData="M75,69 A3,3 0 1 0 81,69 A3,3 0 1 0 75,69 Z" />
 </vector>

@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntSize
 import com.shotbox.app.ui.theme.ShotBoxPrimary
+import com.shotbox.app.ui.theme.ShotBoxPrimaryContainer
 import kotlin.math.roundToInt
 
 /** Palette and brush sizes shared by the drawing UI and the exporter. */
@@ -18,9 +19,9 @@ object DrawingPalette {
     val Red: Color = Color(0xFFFF5A4E)
     val Black: Color = Color(0xFF161616)
 
-    /** Amber container/soft tokens used by the selected tool state. */
-    val AmberContainer: Color = Color(0xFF3A2E1C)
-    val AmberSoft: Color = Color(0xFFF0C67E)
+    /** Light peach container / deep orange tokens used by the selected tool state. */
+    val AmberContainer: Color = ShotBoxPrimaryContainer
+    val AmberSoft: Color = ShotBoxPrimary
 
     /** Warm paper base for shots without a reference image. */
     val Paper: Color = Color(0xFFF4F1EA)

@@ -25,9 +25,14 @@ import kotlin.math.roundToInt
  *
  * Callers own the returned bitmap and must recycle it once drawn.
  */
-internal class ExportImageLoader(private val context: Context) {
+/** Decodes export reference images; replaceable in unit tests. */
+internal interface ExportBitmapSource {
+    fun load(uriString: String?, targetWidthPx: Int): Bitmap?
+}
 
-    fun load(uriString: String?, targetWidthPx: Int): Bitmap? {
+internal class ExportImageLoader(private val context: Context) : ExportBitmapSource {
+
+    override fun load(uriString: String?, targetWidthPx: Int): Bitmap? {
         val raw = uriString?.trim().orEmpty()
         if (raw.isEmpty()) return null
 

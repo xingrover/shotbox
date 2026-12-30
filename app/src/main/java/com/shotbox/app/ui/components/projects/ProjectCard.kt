@@ -3,6 +3,7 @@ package com.shotbox.app.ui.components.projects
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -87,10 +89,10 @@ fun ProjectCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .shadow(
-                    elevation = 6.dp,
+                    elevation = 8.dp,
                     shape = shape,
-                    ambientColor = Color.Black.copy(alpha = 0.5f),
-                    spotColor = Color.Black.copy(alpha = 0.6f),
+                    ambientColor = Color.Black.copy(alpha = 0.10f),
+                    spotColor = Color.Black.copy(alpha = 0.14f),
                 )
                 .clip(shape)
                 .background(cardSurfaceBrush())
@@ -112,35 +114,50 @@ fun ProjectCard(
                     seed = project.id,
                     modifier = Modifier.fillMaxSize(),
                 )
+                CoverTitleChip(
+                    text = stringResource(R.string.ui_projects_cover_no, indexLabel),
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(10.dp),
+                )
                 OverlayBadge(
                     text = ratioLabel,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(10.dp),
                 )
-                Text(
+                CoverTitleChip(
                     text = coverTitle,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
-                        .padding(start = 14.dp, end = 80.dp, bottom = 10.dp),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        letterSpacing = 1.7.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = Color.White.copy(alpha = 0.84f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                        .padding(start = 10.dp, end = 96.dp, bottom = 10.dp),
                 )
-                Text(
-                    text = stringResource(R.string.ui_projects_cover_no, indexLabel),
+                // Direct shortcut: every cover can be edited without opening the
+                // project or hunting through the overflow menu.
+                Row(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(end = 14.dp, bottom = 10.dp),
-                    style = MaterialTheme.typography.labelSmall.merge(MonoTextStyle)
-                        .copy(letterSpacing = 1.sp),
-                    color = Color.White.copy(alpha = 0.5f),
-                    maxLines = 1,
-                )
+                        .padding(end = 10.dp, bottom = 10.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.92f))
+                        .clickable(onClick = onChangeCover)
+                        .padding(horizontal = 9.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(12.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.ui_projects_cover_edit_short),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                    )
+                }
             }
 
             Column(modifier = Modifier.padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 12.dp)) {

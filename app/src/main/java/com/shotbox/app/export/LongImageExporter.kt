@@ -4,9 +4,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
@@ -28,7 +30,9 @@ import kotlin.math.roundToInt
 /**
  * Renders the share friendly single PNG.
  *
- * 1240 px wide, 2 columns, dark "darkroom" styling. The sheet height is
+ * 1240 px wide, 2 columns, light "daylight studio" sheet: paper canvas, white
+ * cards, ink type and one vermilion accent. The cover uses the project's real
+ * cover (custom photo or generated daylight poster). The sheet height is
  * measured first (StaticLayout for every text block) and then painted onto a
  * single bitmap. Reference bitmaps are decoded one at a time and recycled
  * immediately to keep peak memory low.
@@ -37,7 +41,7 @@ internal class LongImageExporter(
     private val context: Context,
     private val options: ExportOptions,
     private val exportedAt: Long,
-    private val imageLoader: ExportImageLoader,
+    private val imageLoader: ExportBitmapSource,
 ) {
     private val labels = ExportLabels(context)
 
@@ -177,53 +181,99 @@ internal class LongImageExporter(
 
     private fun drawCover(canvas: Canvas, detail: ProjectDetail, plan: SheetPlan) {
         val coverColor = detail.project.coverColor
-        canvas.drawRect(0f, 0f, WIDTH, plan.coverHeight, fill(Colors.COVER_BG))
-        canvas.drawRect(0f, 0f, WIDTH, 8f, fill(coverColor))
+        val coverBottom = plan.coverHeight
 
-        // Cover colour block with a subtle hatch, echoing the clapper motif.
-        val block = RectF(WIDTH - PADDING - COVER_BLOCK_WIDTH, 84f, WIDTH - PADDING, 84f + COVER_BLOCK_HEIGHT)
-        canvas.drawRoundRect(block, 18f, 18f, fill(coverColor))
-        canvas.save()
-        val blockPath = Path().apply {
-            addRoundRect(block, 18f, 18f, Path.Direction.CW)
+        // 1. Backdrop: the project's real cover — custom photo when set,
+        //    otherwise a generated daylight poster in the project colour.
+        val coverBitmap = imageLoader.load(
+            detail.project.coverImageUri,
+            WIDTH.roundToInt().coerceAtLeast(64),
+        )
+        if (coverBitmap != null) {
+            try {
+                val fit = max(WIDTH / coverBitmap.width, coverBottom / coverBitmap.height)
+                val dw = coverBitmap.width * fit
+                val dh = coverBitmap.height * fit
+                canvas.drawBitmap(
+                    coverBitmap,
+                    null,
+                    RectF(
+                        (WIDTH - dw) / 2f,
+                        (coverBottom - dh) / 2f,
+                        (WIDTH + dw) / 2f,
+                        (coverBottom + dh) / 2f,
+                    ),
+                    null,
+                )
+            } finally {
+                coverBitmap.recycle()
+            }
+            canvas.drawRect(
+                0f,
+                coverBottom * 0.42f,
+                WIDTH,
+                coverBottom,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    shader = LinearGradient(
+                        0f,
+                        coverBottom * 0.42f,
+                        0f,
+                        coverBottom,
+                        0x00000000,
+                        0x59000000,
+                        Shader.TileMode.CLAMP,
+                    )
+                },
+            )
+        } else {
+            drawGeneratedCover(canvas, coverColor, coverBottom)
         }
-        canvas.clipPath(blockPath)
-        val hatch = stroke(0x33FFFFFF, 2f)
-        var hatchX = block.left - COVER_BLOCK_HEIGHT
-        while (hatchX < block.right) {
-            canvas.drawLine(hatchX, block.bottom, hatchX + COVER_BLOCK_HEIGHT, block.top, hatch)
-            hatchX += 26f
-        }
-        canvas.restore()
-        canvas.drawRoundRect(block, 18f, 18f, stroke(0x40F6F1E6, 1.2f))
 
-        val wordPaint = textPaint(18f, Colors.AMBER_SOFT).apply { letterSpacing = 0.26f }
-        canvas.drawText("SHOTBOX", block.left + 28f, block.top + 48f, wordPaint)
+        // 2. Brand pill + date chip.
+        val brandPaint = textPaint(19f, Colors.WHITE, bold = true).apply { letterSpacing = 0.24f }
+        val brandText = "SHOTBOX"
+        val pillWidth = brandPaint.measureText(brandText) + 74f
+        val brandPill = RectF(PADDING, 44f, PADDING + pillWidth, 44f + 46f)
+        canvas.drawRoundRect(brandPill, 23f, 23f, fill(Colors.INK))
+        canvas.drawCircle(brandPill.left + 26f, brandPill.centerY(), 6f, fill(Colors.AMBER))
         canvas.drawText(
-            context.getString(R.string.export_doc_brand_short),
-            block.left + 28f,
-            block.top + 96f,
-            textPaint(38f, Colors.INK, bold = true),
+            brandText,
+            brandPill.left + 42f,
+            centeredBaseline(brandPaint, brandPill.centerY()),
+            brandPaint,
         )
+
+        val datePaint = textPaint(20f, Colors.INK)
+        val dateText = context.getString(
+            R.string.export_cover_date,
+            ExportFormats.dateStamp(exportedAt),
+        )
+        val dateWidth = datePaint.measureText(dateText)
+        val datePill = RectF(WIDTH - PADDING - dateWidth - 44f, 44f, WIDTH - PADDING, 44f + 46f)
+        canvas.drawRoundRect(datePill, 23f, 23f, fill(0xE6FFFFFF.toInt()))
+        canvas.drawRoundRect(datePill, 23f, 23f, stroke(0x1A000000, 1.4f))
         canvas.drawText(
-            "STORYBOARD",
-            block.left + 28f,
-            block.top + 132f,
-            textPaint(16f, 0xA8ECEDEF.toInt()).apply { letterSpacing = 0.18f },
-        )
-        canvas.drawRect(
-            block.left + 28f,
-            block.top + 152f,
-            block.left + 88f,
-            block.top + 156f,
-            fill(Colors.AMBER),
+            dateText,
+            datePill.left + 22f,
+            centeredBaseline(datePaint, datePill.centerY()),
+            datePaint,
         )
 
-        val eyebrowPaint = textPaint(22f, Colors.AMBER).apply { letterSpacing = 0.24f }
-        canvas.drawText(context.getString(R.string.export_doc_brand), PADDING, 92f, eyebrowPaint)
-
-        plan.coverName?.let { drawLayout(canvas, it, PADDING, 118f) }
+        // 3. Glass title card, anchored to the bottom of the cover area.
         val nameHeight = plan.coverName?.height?.toFloat() ?: 0f
+        val cardHeight = 26f + nameHeight + 16f + 30f + 14f + 46f + 22f
+        val card = RectF(
+            PADDING,
+            coverBottom - 40f - cardHeight,
+            WIDTH - PADDING,
+            coverBottom - 40f,
+        )
+        canvas.drawRoundRect(card, 24f, 24f, fill(0xF2FFFFFF.toInt()))
+        canvas.drawRoundRect(card, 24f, 24f, stroke(0x14000000, 1.4f))
+
+        val cardLeft = card.left + 28f
+        plan.coverName?.let { drawLayout(canvas, it, cardLeft, card.top + 26f) }
+        val metaBaseline = card.top + 26f + nameHeight + 16f + 24f
         canvas.drawText(
             context.getString(
                 R.string.export_cover_meta,
@@ -231,33 +281,87 @@ internal class LongImageExporter(
                 detail.scenes.count { it.shots.isNotEmpty() },
                 detail.shotCount,
             ),
-            PADDING,
-            118f + nameHeight + 34f,
-            textPaint(28f, Colors.MUTED),
+            cardLeft,
+            metaBaseline,
+            textPaint(25f, Colors.MUTED),
         )
         canvas.drawText(
             context.getString(
                 R.string.export_total_duration_value,
                 ExportFormats.clock(detail.totalDurationSec),
             ),
-            PADDING,
-            118f + nameHeight + 34f + 48f,
-            textPaint(34f, Colors.AMBER, bold = true),
+            cardLeft,
+            metaBaseline + 46f,
+            textPaint(32f, Colors.AMBER, bold = true),
         )
+    }
 
-        canvas.drawText(
-            context.getString(R.string.export_cover_date, ExportFormats.dateStamp(exportedAt)),
-            WIDTH - PADDING,
-            plan.coverHeight - 42f,
-            rightPaint(textPaint(20f, Colors.MUTED)),
+    /** Generated daylight poster matching the in-app project cover. */
+    private fun drawGeneratedCover(canvas: Canvas, coverColor: Int, coverHeight: Float) {
+        val base = coverColor or 0xFF000000.toInt()
+        val top = mixColor(base, Colors.WHITE, 0.66f)
+        val mid = mixColor(base, Colors.WHITE, 0.42f)
+        val bottom = mixColor(base, Colors.WHITE, 0.18f)
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                0f,
+                0f,
+                WIDTH,
+                coverHeight,
+                intArrayOf(top, mid, bottom),
+                floatArrayOf(0f, 0.55f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+        }
+        canvas.drawRect(0f, 0f, WIDTH, coverHeight, bgPaint)
+
+        // Paper-white sun.
+        canvas.drawCircle(WIDTH * 0.76f, coverHeight * 0.26f, coverHeight * 0.15f, fill(0xD9FFFFFF.toInt()))
+
+        // Far ridge.
+        val far = Path().apply {
+            moveTo(0f, coverHeight)
+            lineTo(0f, coverHeight * 0.7f)
+            quadTo(WIDTH * 0.2f, coverHeight * 0.52f, WIDTH * 0.4f, coverHeight * 0.72f)
+            quadTo(WIDTH * 0.58f, coverHeight * 0.86f, WIDTH * 0.74f, coverHeight * 0.68f)
+            quadTo(WIDTH * 0.88f, coverHeight * 0.56f, WIDTH, coverHeight * 0.72f)
+            lineTo(WIDTH, coverHeight)
+            close()
+        }
+        canvas.drawPath(far, fill(mixColor(base, Colors.WHITE, 0.12f)))
+
+        // Near hill.
+        val near = Path().apply {
+            moveTo(0f, coverHeight)
+            lineTo(0f, coverHeight * 0.86f)
+            quadTo(WIDTH * 0.28f, coverHeight * 0.74f, WIDTH * 0.56f, coverHeight * 0.88f)
+            quadTo(WIDTH * 0.8f, coverHeight * 0.98f, WIDTH, coverHeight * 0.82f)
+            lineTo(WIDTH, coverHeight)
+            close()
+        }
+        canvas.drawPath(near, fill(mixColor(base, Colors.INK, 0.26f)))
+
+        // Lonely figure on the crest.
+        val fx = WIDTH * 0.42f
+        val fy = coverHeight * 0.84f
+        val fh = coverHeight * 0.17f
+        val figure = 0xD9161513.toInt()
+        canvas.drawCircle(fx, fy - fh * 0.78f, fh * 0.15f, fill(figure))
+        canvas.drawRoundRect(
+            RectF(fx - fh * 0.16f, fy - fh * 0.68f, fx + fh * 0.16f, fy),
+            fh * 0.14f,
+            fh * 0.14f,
+            fill(figure),
         )
-        canvas.drawLine(
-            PADDING,
-            plan.coverHeight - 1f,
-            WIDTH - PADDING,
-            plan.coverHeight - 1f,
-            stroke(Colors.CARD_BORDER, 1.2f),
-        )
+    }
+
+    private fun mixColor(from: Int, to: Int, fraction: Float): Int {
+        val f = fraction.coerceIn(0f, 1f)
+        val a = ((from ushr 24 and 0xFF) * (1 - f) + (to ushr 24 and 0xFF) * f).roundToInt()
+        val r = ((from ushr 16 and 0xFF) * (1 - f) + (to ushr 16 and 0xFF) * f).roundToInt()
+        val g = ((from ushr 8 and 0xFF) * (1 - f) + (to ushr 8 and 0xFF) * f).roundToInt()
+        val b = ((from and 0xFF) * (1 - f) + (to and 0xFF) * f).roundToInt()
+        return (a shl 24) or (r shl 16) or (g shl 8) or b
     }
 
     // ----------------------------------------------------------------- Scene
@@ -294,7 +398,7 @@ internal class LongImageExporter(
             badge.top + 19f,
             scenePrefixPaint,
         )
-        val numberPaint = textPaint(26f, Colors.AMBER_SOFT, bold = true)
+        val numberPaint = textPaint(26f, Colors.AMBER, bold = true)
         val number = labels.sceneNumber(scene)
         canvas.drawText(
             number,
@@ -360,7 +464,7 @@ internal class LongImageExporter(
         var metaX = left + CARD_PAD
         if (card.imageHeight <= 0f) {
             val number = card.shot.shotNumber.ifBlank { "?" }
-            val numberPaint = textPaint(22f, Colors.AMBER_CONTAINER, bold = true)
+            val numberPaint = textPaint(22f, Colors.WHITE, bold = true)
             val badgeWidth = numberPaint.measureText(number) + 26f
             canvas.drawRoundRect(
                 RectF(metaX, textTop, metaX + badgeWidth, textTop + 36f),
@@ -475,7 +579,7 @@ internal class LongImageExporter(
 
         if (!hasImage) return
         val number = shot.shotNumber.ifBlank { "?" }
-        val chipPaint = textPaint(22f, Colors.INK, bold = true)
+        val chipPaint = textPaint(22f, Colors.WHITE, bold = true)
         val chipWidth = chipPaint.measureText(number) + 24f
         val chip = RectF(left + 14f, top + height - 50f, left + 14f + chipWidth, top + height - 14f)
         canvas.drawRoundRect(chip, 8f, 8f, fill(0xB3000000.toInt()))
@@ -576,25 +680,27 @@ internal class LongImageExporter(
     }
 
     private val descriptionPaint = textPaint(28f, Colors.INK)
-    private val dialoguePaint = textPaint(26f, Colors.AMBER_SOFT)
+    private val dialoguePaint = textPaint(26f, Colors.SECONDARY)
     private val notesPaint = textPaint(24f, Colors.MUTED)
     private val metaPaint = textPaint(26f, Colors.MUTED)
     private val coverNamePaint = textPaint(66f, Colors.INK, bold = true)
 
     private object Colors {
-        const val BG = 0xFF0B0C0F.toInt()
-        const val COVER_BG = 0xFF0E1014.toInt()
-        const val CARD = 0xFF14161B.toInt()
-        const val CARD_BORDER = 0xFF2E323C.toInt()
-        const val SURFACE_2 = 0xFF1D2027.toInt()
-        const val INK = 0xFFECEDEF.toInt()
-        const val MUTED = 0xFF9AA0AC.toInt()
-        const val TERTIARY = 0xFF8C877D.toInt()
-        const val AMBER = 0xFFF2B544.toInt()
-        const val AMBER_SOFT = 0xFFF0C67E.toInt()
-        const val AMBER_CONTAINER = 0xFF3A2E1C.toInt()
-        const val DARK_FRAME = 0xFF0B0D11.toInt()
-        const val FRAME_BORDER = 0xFF3D3D48.toInt()
+        const val BG = 0xFFF3F2EF.toInt()
+        const val COVER_BG = 0xFFF3F2EF.toInt()
+        const val CARD = 0xFFFFFFFF.toInt()
+        const val CARD_BORDER = 0xFFE4E1DB.toInt()
+        const val SURFACE_2 = 0xFFFFFFFF.toInt()
+        const val INK = 0xFF161513.toInt()
+        const val MUTED = 0xFF76736D.toInt()
+        const val TERTIARY = 0xFF9B978F.toInt()
+        const val AMBER = 0xFFF05523.toInt()
+        const val AMBER_SOFT = 0xFFC43B12.toInt()
+        const val AMBER_CONTAINER = 0xFFFCE6DE.toInt()
+        const val SECONDARY = 0xFF3D5FD9.toInt()
+        const val WHITE = 0xFFFFFFFF.toInt()
+        const val DARK_FRAME = 0xFFF1EFEA.toInt()
+        const val FRAME_BORDER = 0xFFD8D4CC.toInt()
     }
 
     private companion object {
